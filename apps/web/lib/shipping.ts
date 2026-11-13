@@ -31,3 +31,4 @@ export const CONTACT_NUMBERS = ['9571612594', '9166882968'] as const;
 export function whatsappLink(number: string, message = 'Hello Bookify, I need help with shipping.') {
   return `https://wa.me/91${number}?text=${encodeURIComponent(message)}`;
 }
+

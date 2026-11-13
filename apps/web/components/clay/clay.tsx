@@ -319,3 +319,4 @@ export function ClayTh({ className, ...props }: React.ThHTMLAttributes<HTMLTable
 export function ClayTd({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return <td className={cn('border-b border-border/70 px-4 py-3.5', className)} {...props} />;
 }
+

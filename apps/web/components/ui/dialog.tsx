@@ -162,3 +162,4 @@ export function DialogClose({
   }
   return <button onClick={() => onOpenChange(false)}>{children}</button>;
 }
+
