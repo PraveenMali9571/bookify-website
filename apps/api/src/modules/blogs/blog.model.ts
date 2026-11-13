@@ -29,8 +29,6 @@ const BlogPostSchema = new Schema<BlogPostDocument>(
 );
 
 BlogPostSchema.index({ status: 1, publishedAt: -1 });
-BlogPostSchema.index({ slugEn: 1 });
-BlogPostSchema.index({ slugHi: 1 });
 
 export const BlogPostModel = mongoose.model<BlogPostDocument>('BlogPost', BlogPostSchema);
 

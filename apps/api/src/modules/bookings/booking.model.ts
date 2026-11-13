@@ -89,7 +89,6 @@ const BookingSchema = new Schema<BookingDocument>(
 );
 
 BookingSchema.index({ createdAt: -1 });
-BookingSchema.index({ 'customer.mobile': 1 });
 
 export const BookingModel = mongoose.model<BookingDocument>('Booking', BookingSchema);
 

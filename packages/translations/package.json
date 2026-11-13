@@ -4,6 +4,13 @@
   "description": "Bilingual (English and Hindi) translation dictionaries for Bookify",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -b",
     "clean": "rm -rf dist"
@@ -12,4 +19,3 @@
     "typescript": "^5.7.0"
   }
 }
-

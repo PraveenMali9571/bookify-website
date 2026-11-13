@@ -14,16 +14,33 @@ async function bootstrap() {
   // Connect Database
   await connectDatabase();
 
-  // Initialize and seed default operational data if empty
-  await authService.seedInitialAdminIfEmpty();
-  await pricingService.seedDefaultRulesIfEmpty();
-  await blogController.seedSampleBlogsIfEmpty();
+  // Initialize and seed default operational data if database is connected
+  const mongoose = (await import('mongoose')).default;
+  if (mongoose.connection.readyState === 1) {
+    await authService.seedInitialAdminIfEmpty();
+    await pricingService.seedDefaultRulesIfEmpty();
+    await blogController.seedSampleBlogsIfEmpty();
+  } else {
+    console.log('[Bookify API] Database offline. Seeding skipped until MONGODB_URI is configured.');
+  }
 
   const app = createApp();
 
-  const server = app.listen(ENV.PORT, () => {
-    console.log(`[Bookify API] Server actively listening on port ${ENV.PORT} (Prefix: ${ENV.API_PREFIX})`);
+  const server = app.listen(ENV.PORT, '0.0.0.0', () => {
+    console.log(`[Bookify API] Server actively listening on http://localhost:${ENV.PORT} (Prefix: ${ENV.API_PREFIX})`);
     console.log(`[Bookify API] Health check available at: http://localhost:${ENV.PORT}/health`);
+  });
+
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[Bookify API] Port ${ENV.PORT} is already in use.`);
+      console.warn(`[Bookify API] Retrying on fallback port ${ENV.PORT + 1}...`);
+      const fallbackServer = app.listen(ENV.PORT + 1, '0.0.0.0', () => {
+        console.log(`[Bookify API] Server running on fallback http://localhost:${ENV.PORT + 1}`);
+      });
+    } else {
+      console.error('[Bookify API] Server error:', err);
+    }
   });
 
   const shutdown = (signal: string) => {
