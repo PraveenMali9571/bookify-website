@@ -6,3 +6,4 @@ export interface ICarrierAdapter {
   createShipmentBooking?(bookingData: any): Promise<{ trackingNumber: string; labelUrl?: string }>;
   trackShipment?(trackingNumber: string): Promise<any>;
 }
+

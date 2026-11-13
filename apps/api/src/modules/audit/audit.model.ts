@@ -43,3 +43,4 @@ export async function logAuditEvent(params: {
     console.error('[Bookify Audit] Failed to record audit log:', err);
   }
 }
+

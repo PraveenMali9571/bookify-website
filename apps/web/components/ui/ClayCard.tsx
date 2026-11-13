@@ -27,3 +27,4 @@ export const ClayCard: React.FC<ClayCardProps> = ({
     </div>
   );
 };
+

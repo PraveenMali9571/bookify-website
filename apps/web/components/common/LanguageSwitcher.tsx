@@ -31,3 +31,4 @@ export const LanguageSwitcher: React.FC = () => {
     </div>
   );
 };
+

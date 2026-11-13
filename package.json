@@ -27,5 +27,10 @@
     "mongodb"
   ],
   "author": "Bookify Team",
-  "license": "ISC"
+  "license": "ISC",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
 }

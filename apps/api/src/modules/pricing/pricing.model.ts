@@ -29,3 +29,4 @@ PricingRuleSchema.index({ serviceCarrier: 1, destinationZone: 1, status: 1 });
 PricingRuleSchema.index({ effectiveFrom: 1, effectiveUntil: 1 });
 
 export const PricingRuleModel = mongoose.model<PricingRuleDocument>('PricingRule', PricingRuleSchema);
+

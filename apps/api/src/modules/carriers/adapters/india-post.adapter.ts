@@ -27,3 +27,4 @@ export class IndiaPostAdapter implements ICarrierAdapter {
 }
 
 export const indiaPostAdapter = new IndiaPostAdapter();
+

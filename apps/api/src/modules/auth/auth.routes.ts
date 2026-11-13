@@ -19,3 +19,4 @@ router.post(
 router.get('/me', authenticateJwt, (req, res) => authController.me(req, res));
 
 export default router;
+

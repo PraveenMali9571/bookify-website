@@ -281,3 +281,4 @@ export type TranslationDictionary = typeof enTranslations;
 export function getTranslation(lang: 'en' | 'hi'): TranslationDictionary {
   return lang === 'hi' ? hiTranslations : enTranslations;
 }
+

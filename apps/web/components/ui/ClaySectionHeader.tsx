@@ -27,3 +27,4 @@ export const ClaySectionHeader: React.FC<ClaySectionHeaderProps> = ({
     </div>
   );
 };
+

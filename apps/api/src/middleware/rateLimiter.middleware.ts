@@ -27,3 +27,4 @@ export const rateLimiter = (maxRequests = 60, windowMs = 60 * 1000) => {
     next();
   };
 };
+

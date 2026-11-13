@@ -15,3 +15,4 @@ export function sendError(res: Response, error: string, statusCode = 400, detail
     details,
   });
 }
+

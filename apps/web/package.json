@@ -9,9 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@bookify/shared-types": "workspace:*",
-    "@bookify/validation": "workspace:*",
-    "@bookify/translations": "workspace:*",
+    "@bookify/shared-types": "*",
+    "@bookify/validation": "*",
+    "@bookify/translations": "*",
     "lucide-react": "^0.460.0",
     "next": "^15.0.3",
     "react": "^19.0.0",
@@ -27,3 +27,4 @@
     "typescript": "^5.7.0"
   }
 }
+

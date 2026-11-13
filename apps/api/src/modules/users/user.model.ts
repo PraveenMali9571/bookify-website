@@ -30,3 +30,4 @@ UserSchema.methods.comparePassword = async function (candidate: string): Promise
 };
 
 export const UserModel = mongoose.model<UserDocument>('User', UserSchema);
+

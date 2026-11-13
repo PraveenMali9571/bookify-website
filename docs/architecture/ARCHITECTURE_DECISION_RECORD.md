@@ -45,3 +45,4 @@ Bookify operates a parcel, courier, and logistics service based in Udaipur, Raja
 ### 8. WhatsApp & Contact Coordination
 - Direct WhatsApp Click-to-Chat integration for numbers `+91 9571612594` and `+91 9166882968`.
 - Modal picker allows visitors to choose their preferred coordinator.
+

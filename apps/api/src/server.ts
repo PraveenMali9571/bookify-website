@@ -42,3 +42,4 @@ bootstrap().catch((err) => {
   console.error('[Bookify API] Fatal startup error:', err);
   process.exit(1);
 });
+

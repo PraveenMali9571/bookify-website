@@ -417,3 +417,4 @@ export const BookingForm: React.FC = () => {
     </form>
   );
 };
+

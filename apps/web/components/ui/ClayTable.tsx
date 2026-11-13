@@ -23,3 +23,4 @@ export const ClayTable: React.FC<ClayTableProps> = ({ headers, children }) => {
     </div>
   );
 };
+

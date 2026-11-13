@@ -20,3 +20,4 @@ export const ENV = {
   SUPPORT_PHONE_2: process.env.SUPPORT_PHONE_2 || '+919166882968',
   SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || 'support@bookify.in',
 };
+

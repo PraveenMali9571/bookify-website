@@ -16,3 +16,4 @@ RUN npm run build --workspaces
 
 EXPOSE 5000
 CMD ["npm", "run", "--prefix", "apps/api", "start"]
+

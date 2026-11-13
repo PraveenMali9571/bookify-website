@@ -41,3 +41,4 @@ export const BusinessDocumentModel = mongoose.model<BusinessDocumentDocument>(
   'BusinessDocument',
   BusinessDocumentSchema
 );
+

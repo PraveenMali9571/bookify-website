@@ -25,3 +25,4 @@ export class RailwayAdapter implements ICarrierAdapter {
 }
 
 export const railwayAdapter = new RailwayAdapter();
+

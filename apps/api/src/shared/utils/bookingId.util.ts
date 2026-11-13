@@ -21,3 +21,4 @@ export function generateLeadId(): string {
   const randomHex = crypto.randomBytes(2).toString('hex').toUpperCase();
   return `LEAD-${dateSegment}-${randomHex}`;
 }
+

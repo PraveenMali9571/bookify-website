@@ -17,3 +17,4 @@ RUN npm run --prefix apps/web build
 
 EXPOSE 3000
 CMD ["npm", "run", "--prefix", "apps/web", "start"]
+

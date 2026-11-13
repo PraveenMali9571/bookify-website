@@ -69,3 +69,4 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({ isOpen, onClose })
     </ClayModal>
   );
 };
+

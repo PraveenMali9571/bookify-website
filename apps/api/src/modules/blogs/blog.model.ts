@@ -33,3 +33,4 @@ BlogPostSchema.index({ slugEn: 1 });
 BlogPostSchema.index({ slugHi: 1 });
 
 export const BlogPostModel = mongoose.model<BlogPostDocument>('BlogPost', BlogPostSchema);
+

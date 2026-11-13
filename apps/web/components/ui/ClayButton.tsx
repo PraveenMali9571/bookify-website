@@ -55,3 +55,4 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
     </button>
   );
 };
+

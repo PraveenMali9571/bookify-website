@@ -27,3 +27,4 @@ export const ClayBadge: React.FC<ClayBadgeProps> = ({
     </span>
   );
 };
+

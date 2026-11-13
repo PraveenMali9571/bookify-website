@@ -60,3 +60,4 @@ export const WebsiteVisitorLeadModel = mongoose.model<WebsiteVisitorLeadDocument
   'WebsiteVisitorLead',
   WebsiteVisitorLeadSchema
 );
+

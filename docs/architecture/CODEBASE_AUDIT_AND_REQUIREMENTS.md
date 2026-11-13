@@ -32,3 +32,4 @@
 2. **Staff Permission Hierarchy:** Initial default admin roles configured for SuperAdmin, OperationsManager, and PricingOfficer.
 3. **Retail Tariff Source:** Configurable through the admin pricing module without requiring code redeployments.
 4. **Google Sheets Destination:** Requires Google Cloud Service Account with Editor privileges on the target Spreadsheet ID.
+

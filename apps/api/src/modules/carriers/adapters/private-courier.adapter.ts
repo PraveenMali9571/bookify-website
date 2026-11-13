@@ -17,3 +17,4 @@ export class PrivateCourierAdapter implements ICarrierAdapter {
 }
 
 export const privateCourierAdapter = new PrivateCourierAdapter();
+

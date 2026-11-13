@@ -186,3 +186,4 @@ export const ConnectForm: React.FC = () => {
     </ClayCard>
   );
 };
+

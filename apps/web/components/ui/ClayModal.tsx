@@ -64,3 +64,4 @@ export const ClayModal: React.FC<ClayModalProps> = ({
     </div>
   );
 };
+
