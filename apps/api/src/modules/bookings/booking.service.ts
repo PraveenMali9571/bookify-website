@@ -1,11 +1,15 @@
+import mongoose from 'mongoose';
 import { BookingModel, BookingDocument } from './booking.model.js';
 import { BookingStatus, IBooking } from '@bookify/shared-types';
 import { generateBookingId } from '../../shared/utils/bookingId.util.js';
 import { calculateVolumetricWeight } from '../pricing/pricing.calculator.js';
 import { sheetsService } from '../sheets/sheets.service.js';
 
+// In-memory fallback for local development when MongoDB is offline
+const memoryBookings: any[] = [];
+
 export class BookingService {
-  async createBooking(data: any): Promise<BookingDocument> {
+  async createBooking(data: any): Promise<any> {
     const bookingId = generateBookingId();
 
     const volWeight = calculateVolumetricWeight(
@@ -15,7 +19,7 @@ export class BookingService {
     );
     const chargeable = Math.max(data.parcel.actualWeightKg, volWeight);
 
-    const booking = new BookingModel({
+    const bookingPayload = {
       ...data,
       bookingId,
       parcel: {
@@ -23,18 +27,30 @@ export class BookingService {
         volumetricWeightKg: volWeight,
         chargeableWeightKg: chargeable,
       },
-      status: 'PENDING_REVIEW',
+      status: 'PENDING_REVIEW' as BookingStatus,
       statusHistory: [
         {
-          status: 'PENDING_REVIEW',
+          status: 'PENDING_REVIEW' as BookingStatus,
           notes: 'Booking request registered online. Pending administrative review.',
           timestamp: new Date(),
         },
       ],
       syncedToGoogleSheets: false,
-    });
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
 
-    const saved = await booking.save();
+    const isDbConnected = mongoose.connection.readyState === 1;
+
+    let saved: any;
+    if (isDbConnected) {
+      const booking = new BookingModel(bookingPayload);
+      saved = await booking.save();
+    } else {
+      console.log(`[Bookify Booking] MongoDB offline. Saved booking ${bookingId} to in-memory store.`);
+      saved = { ...bookingPayload, _id: `mem-${Date.now()}` };
+      memoryBookings.unshift(saved);
+    }
 
     // Trigger asynchronous Google Sheets sync job without blocking the HTTP response
     setImmediate(async () => {
@@ -69,10 +85,34 @@ export class BookingService {
     search?: string;
     page?: number;
     limit?: number;
-  }): Promise<{ items: BookingDocument[]; total: number; page: number; totalPages: number }> {
+  }): Promise<{ items: any[]; total: number; page: number; totalPages: number }> {
     const page = Math.max(1, query.page || 1);
     const limit = Math.min(50, query.limit || 20);
     const skip = (page - 1) * limit;
+
+    const isDbConnected = mongoose.connection.readyState === 1;
+
+    if (!isDbConnected) {
+      let filtered = [...memoryBookings];
+      if (query.status) {
+        filtered = filtered.filter((b) => b.status === query.status);
+      }
+      if (query.search) {
+        const s = query.search.toLowerCase();
+        filtered = filtered.filter(
+          (b) =>
+            b.bookingId?.toLowerCase().includes(s) ||
+            b.customer?.name?.toLowerCase().includes(s) ||
+            b.customer?.mobile?.includes(s)
+        );
+      }
+      return {
+        items: filtered.slice(skip, skip + limit),
+        total: filtered.length,
+        page,
+        totalPages: Math.ceil(filtered.length / limit) || 1,
+      };
+    }
 
     const filter: Record<string, any> = {};
     if (query.status) {
@@ -99,7 +139,11 @@ export class BookingService {
     };
   }
 
-  async getBookingByBookingId(bookingId: string): Promise<BookingDocument | null> {
+  async getBookingByBookingId(bookingId: string): Promise<any | null> {
+    const isDbConnected = mongoose.connection.readyState === 1;
+    if (!isDbConnected) {
+      return memoryBookings.find((b) => b.bookingId === bookingId) || null;
+    }
     return BookingModel.findOne({ bookingId });
   }
 
@@ -110,7 +154,28 @@ export class BookingService {
     notes?: string,
     assignedCarrier?: string,
     carrierTrackingNumber?: string
-  ): Promise<BookingDocument | null> {
+  ): Promise<any | null> {
+    const isDbConnected = mongoose.connection.readyState === 1;
+
+    if (!isDbConnected) {
+      const idx = memoryBookings.findIndex((b) => b.bookingId === bookingId);
+      if (idx === -1) return null;
+
+      const booking = memoryBookings[idx];
+      booking.status = newStatus;
+      if (assignedCarrier) booking.assignedCarrier = assignedCarrier;
+      if (carrierTrackingNumber) booking.carrierTrackingNumber = carrierTrackingNumber;
+      booking.statusHistory.push({
+        status: newStatus,
+        changedBy: adminEmail || 'Admin',
+        notes,
+        timestamp: new Date(),
+      });
+      booking.updatedAt = new Date();
+      memoryBookings[idx] = booking;
+      return booking;
+    }
+
     const booking = await BookingModel.findOne({ bookingId });
     if (!booking) return null;
 
@@ -152,4 +217,3 @@ export class BookingService {
 }
 
 export const bookingService = new BookingService();
-

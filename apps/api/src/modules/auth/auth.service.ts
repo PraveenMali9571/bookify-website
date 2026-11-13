@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { UserModel, UserDocument } from '../users/user.model.js';
@@ -46,6 +47,28 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
 
 export class AuthService {
   async login(email: string, pass: string): Promise<{ token: string; user: any }> {
+    const isDbConnected = mongoose.connection.readyState === 1;
+
+    // Fallback when MongoDB is not running locally
+    if (!isDbConnected) {
+      console.log('[Bookify Auth] MongoDB is offline. Checking fallback dev credentials for:', email);
+      if (email.toLowerCase() === 'admin@bookify.in' && pass === 'BookifyAdmin@2026') {
+        const mockUser = {
+          id: 'dev-admin-id-001',
+          name: 'Bookify Administrator',
+          email: 'admin@bookify.in',
+          mobile: '9571612594',
+          role: 'SUPER_ADMIN' as UserRole,
+          permissions: DEFAULT_ROLE_PERMISSIONS.SUPER_ADMIN,
+        };
+
+        const token = jwt.sign(mockUser, ENV.JWT_SECRET, { expiresIn: '7d' });
+        return { token, user: mockUser };
+      } else {
+        throw new Error('Invalid email or password.');
+      }
+    }
+
     const user = await UserModel.findOne({ email: email.toLowerCase() });
     if (!user || !user.isActive) {
       throw new Error('Invalid email or inactive account.');
@@ -85,6 +108,9 @@ export class AuthService {
 
   async seedInitialAdminIfEmpty(): Promise<void> {
     try {
+      const isDbConnected = mongoose.connection.readyState === 1;
+      if (!isDbConnected) return;
+
       const count = await UserModel.countDocuments();
       if (count === 0) {
         const hashedPassword = await bcrypt.hash('BookifyAdmin@2026', 10);
@@ -106,4 +132,3 @@ export class AuthService {
 }
 
 export const authService = new AuthService();
-

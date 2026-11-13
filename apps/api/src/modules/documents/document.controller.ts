@@ -1,12 +1,51 @@
+import mongoose from 'mongoose';
 import { Request, Response } from 'express';
 import { BusinessDocumentModel } from './document.model.js';
 import { sendSuccess, sendError } from '../../shared/utils/response.util.js';
 import { logAuditEvent } from '../audit/audit.model.js';
 
+const SAMPLE_DOCS: any[] = [
+  {
+    _id: 'doc-gst-01',
+    documentName: 'GST Registration Certificate (Bookify)',
+    documentType: 'GST_CERTIFICATE',
+    registrationNumber: '08AAAAA0000A1Z5',
+    issuingAuthority: 'Government of India & Government of Rajasthan',
+    issueDate: new Date('2024-04-01'),
+    fileUrl: '/docs/gst-certificate.pdf',
+    fileSize: 1048576,
+    mimeType: 'application/pdf',
+    isPubliclyVisible: true,
+    verificationStatus: 'VERIFIED',
+    createdAt: new Date(),
+  },
+  {
+    _id: 'doc-udyam-02',
+    documentName: 'Udyam MSME Registration Certificate',
+    documentType: 'UDYAM_REGISTRATION',
+    registrationNumber: 'UDYAM-RJ-40-0012345',
+    issuingAuthority: 'Ministry of Micro, Small & Medium Enterprises',
+    issueDate: new Date('2024-05-15'),
+    fileUrl: '/docs/udyam-registration.pdf',
+    fileSize: 524288,
+    mimeType: 'application/pdf',
+    isPubliclyVisible: true,
+    verificationStatus: 'VERIFIED',
+    createdAt: new Date(),
+  },
+];
+
+let memoryDocs: any[] = [...SAMPLE_DOCS];
+
 export class DocumentController {
-  // Public: List only VERIFIED and PUBLIC documents (e.g. GST, Udyam for client trust)
+  // Public: List only VERIFIED and PUBLIC documents
   async getPublicDocuments(req: Request, res: Response): Promise<void> {
     try {
+      const isDbConnected = mongoose.connection.readyState === 1;
+      if (!isDbConnected) {
+        sendSuccess(res, memoryDocs.filter((d) => d.isPubliclyVisible && d.verificationStatus === 'VERIFIED'), 'Approved credentials');
+        return;
+      }
       const docs = await BusinessDocumentModel.find({
         isPubliclyVisible: true,
         verificationStatus: 'VERIFIED',
@@ -20,6 +59,11 @@ export class DocumentController {
   // Admin: List all documents including private ones
   async getAllDocuments(req: Request, res: Response): Promise<void> {
     try {
+      const isDbConnected = mongoose.connection.readyState === 1;
+      if (!isDbConnected) {
+        sendSuccess(res, memoryDocs, 'All business documents');
+        return;
+      }
       const docs = await BusinessDocumentModel.find().sort({ createdAt: -1 });
       sendSuccess(res, docs, 'All business documents');
     } catch (err: any) {
@@ -30,7 +74,14 @@ export class DocumentController {
   // Admin: Register a new business document
   async createDocument(req: Request, res: Response): Promise<void> {
     try {
-      const doc = await BusinessDocumentModel.create(req.body);
+      const isDbConnected = mongoose.connection.readyState === 1;
+      let doc: any;
+      if (isDbConnected) {
+        doc = await BusinessDocumentModel.create(req.body);
+      } else {
+        doc = { ...req.body, _id: `doc-mem-${Date.now()}`, createdAt: new Date() };
+        memoryDocs.unshift(doc);
+      }
 
       await logAuditEvent({
         action: 'REGISTER_DOCUMENT',
@@ -53,6 +104,18 @@ export class DocumentController {
     try {
       const { id } = req.params;
       const { verificationStatus, isPubliclyVisible } = req.body;
+      const isDbConnected = mongoose.connection.readyState === 1;
+
+      if (!isDbConnected) {
+        const idx = memoryDocs.findIndex((d) => d._id === id);
+        if (idx === -1) {
+          sendError(res, 'Document not found', 404);
+          return;
+        }
+        memoryDocs[idx] = { ...memoryDocs[idx], verificationStatus, isPubliclyVisible, verifiedBy: req.user?.email };
+        sendSuccess(res, memoryDocs[idx], 'Document verification updated');
+        return;
+      }
 
       const doc = await BusinessDocumentModel.findByIdAndUpdate(
         id,
@@ -88,4 +151,3 @@ export class DocumentController {
 }
 
 export const documentController = new DocumentController();
-

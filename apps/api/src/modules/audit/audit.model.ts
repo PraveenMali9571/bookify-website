@@ -35,6 +35,10 @@ export async function logAuditEvent(params: {
   userAgent?: string;
 }): Promise<void> {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      console.log(`[Bookify Audit (Dev)] ${params.action} by ${params.userEmail || params.performedBy}`);
+      return;
+    }
     await AuditLogModel.create({
       ...params,
       timestamp: new Date(),
