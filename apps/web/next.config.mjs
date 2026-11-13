@@ -1,11 +1,20 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@bookify/shared-types', '@bookify/validation', '@bookify/translations'],
+  transpilePackages: [
+    '@bookify/shared-types',
+    '@bookify/validation',
+    '@bookify/translations',
+    'lucide-react',
+  ],
   images: {
-    domains: ['images.unsplash.com', 'localhost'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+    ],
   },
 };
 
 export default nextConfig;
-
