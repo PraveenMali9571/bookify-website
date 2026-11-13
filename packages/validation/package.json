@@ -1,0 +1,18 @@
+{
+  "name": "@bookify/validation",
+  "version": "1.0.0",
+  "description": "Zod validation schemas for Bookify",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "zod": "^3.23.8",
+    "@bookify/shared-types": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

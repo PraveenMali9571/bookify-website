@@ -1,0 +1,31 @@
+{
+  "name": "bookify-monorepo",
+  "version": "1.0.0",
+  "description": "Bookify - Parcel | Courier | Logistics Modular Monorepo Architecture",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:all",
+    "dev:all": "npm run --prefix apps/api dev & npm run --prefix apps/web dev",
+    "dev:api": "npm run --prefix apps/api dev",
+    "dev:web": "npm run --prefix apps/web dev",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "echo \"Linting all workspaces...\""
+  },
+  "keywords": [
+    "bookify",
+    "logistics",
+    "parcel",
+    "courier",
+    "udaipur",
+    "express",
+    "nextjs",
+    "mongodb"
+  ],
+  "author": "Bookify Team",
+  "license": "ISC"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@bookify/shared-types",
+  "version": "1.0.0",
+  "description": "Shared TypeScript types and interfaces for Bookify",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

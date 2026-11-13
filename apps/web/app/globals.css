@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bookify-maroon: #800020;
+  --color-bookify-cream: #FFF5E6;
+  --color-bookify-gold: #D6A84B;
+  --color-bookify-brown: #351B1B;
+}
+
+body {
+  background-color: var(--color-bookify-cream);
+  color: var(--color-bookify-brown);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Subtle smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF5E6;
+}
+::-webkit-scrollbar-thumb {
+  background: #D6A84B;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #800020;
+}

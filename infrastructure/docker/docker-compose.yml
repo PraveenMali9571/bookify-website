@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: bookify_mongodb
+    restart: always
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: bookify_prod
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    container_name: bookify_api
+    restart: always
+    ports:
+      - '5000:5000'
+    env_file:
+      - ../../apps/api/.env
+    depends_on:
+      - mongodb
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+    container_name: bookify_web
+    restart: always
+    ports:
+      - '3000:3000'
+    env_file:
+      - ../../apps/web/.env.local
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:
