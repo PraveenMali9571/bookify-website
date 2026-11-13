@@ -22,7 +22,7 @@ const UserSchema = new Schema<UserDocument>(
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true, bufferCommands: false }
 );
 
 UserSchema.methods.comparePassword = async function (candidate: string): Promise<boolean> {

@@ -49,8 +49,11 @@ export class AuthService {
   async login(email: string, pass: string): Promise<{ token: string; user: any }> {
     const isDbConnected = mongoose.connection.readyState === 1;
 
-    // Fallback when MongoDB is not running locally
+    // Safe development fallback strictly disabled in production
     if (!isDbConnected) {
+      if (ENV.NODE_ENV === 'production') {
+        throw new Error('Database connection unavailable. Administrative access blocked.');
+      }
       console.log('[Bookify Auth] MongoDB is offline. Checking fallback dev credentials for:', email);
       if (email.toLowerCase() === 'admin@bookify.in' && pass === 'BookifyAdmin@2026') {
         const mockUser = {

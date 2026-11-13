@@ -75,53 +75,6 @@ export const dict = {
 
 export type DictKey = keyof typeof dict;
 
-type Ctx = {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-  t: (k: DictKey) => string;
-};
+export { LanguageProvider, useLang, useLanguage } from '../i18n/LanguageContext';
 
-const LangContext = createContext<Ctx>({
-  lang: 'en',
-  setLang: () => {},
-  t: (k: DictKey) => (dict[k] ? dict[k]['en'] : (k as string)),
-});
-
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('en');
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem('bookify-lang') as Lang;
-      if (saved === 'hi' || saved === 'en') {
-        setLangState(saved);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = lang;
-    }
-  }, [lang]);
-
-  const setLang = (l: Lang) => {
-    setLangState(l);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('bookify-lang', l);
-    }
-  };
-
-  const t = (k: DictKey) => {
-    if (!dict[k]) return k as string;
-    return dict[k][lang] || dict[k]['en'] || (k as string);
-  };
-
-  return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>;
-}
-
-export function useLang() {
-  const ctx = useContext(LangContext);
-  return ctx;
-}
 

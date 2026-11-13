@@ -4,6 +4,7 @@ import { LanguageProvider } from '../i18n/LanguageContext';
 import { SiteHeader } from '../components/site/site-header';
 import { SiteFooter } from '../components/site/site-footer';
 import { VisitorPopup } from '../components/site/visitor-popup';
+import { FloatingContact } from '../components/site/floating-contact';
 
 export const metadata: Metadata = {
   title: 'Bookify — Your Parcel Shipping Partner in Udaipur',
@@ -72,7 +73,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="hi">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -91,6 +92,7 @@ export default function RootLayout({
           <main className="flex-grow">{children}</main>
           <SiteFooter />
           <VisitorPopup />
+          <FloatingContact />
         </LanguageProvider>
       </body>
     </html>

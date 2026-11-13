@@ -1,5 +1,5 @@
-import { createApp } from './app.js';
 import { connectDatabase } from './config/database.js';
+import { createApp } from './app.js';
 import { ENV } from './config/env.js';
 import { authService } from './modules/auth/auth.service.js';
 import { pricingService } from './modules/pricing/pricing.service.js';
