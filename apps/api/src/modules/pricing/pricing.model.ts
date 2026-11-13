@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IPricingRule } from '@bookify/shared-types';
 
-export interface PricingRuleDocument extends IPricingRule, Document {}
+export interface PricingRuleDocument extends Omit<IPricingRule, '_id'>, Document {}
 
 const PricingRuleSchema = new Schema<PricingRuleDocument>(
   {

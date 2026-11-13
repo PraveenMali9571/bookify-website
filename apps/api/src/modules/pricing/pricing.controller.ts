@@ -35,7 +35,7 @@ export class PricingController {
 
   async updateRate(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       const updated = await pricingService.updateRule(id, req.body);
       if (!updated) {
         sendError(res, 'Rate rule not found', 404);

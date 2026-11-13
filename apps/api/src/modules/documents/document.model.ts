@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IBusinessDocument, DocumentType } from '@bookify/shared-types';
 
-export interface BusinessDocumentDocument extends IBusinessDocument, Document {}
+export interface BusinessDocumentDocument extends Omit<IBusinessDocument, '_id'>, Document {}
 
 const BusinessDocumentSchema = new Schema<BusinessDocumentDocument>(
   {

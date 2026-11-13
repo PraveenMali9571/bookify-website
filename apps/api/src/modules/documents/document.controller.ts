@@ -102,7 +102,7 @@ export class DocumentController {
   // Admin: Verify / Change visibility
   async updateVerification(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       const { verificationStatus, isPubliclyVisible } = req.body;
       const isDbConnected = mongoose.connection.readyState === 1;
 

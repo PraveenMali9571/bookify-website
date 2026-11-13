@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IBooking, BookingStatus, CustomerType } from '@bookify/shared-types';
 
-export interface BookingDocument extends IBooking, Document {}
+export interface BookingDocument extends Omit<IBooking, '_id'>, Document {}
 
 const AddressSchema = new Schema(
   {

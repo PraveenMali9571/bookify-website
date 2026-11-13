@@ -14,7 +14,7 @@ export class SheetsController {
 
   async retryJob(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       await sheetsService.processJob(id);
       sendSuccess(res, null, 'Retry triggered for sync job');
     } catch (err: any) {

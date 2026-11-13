@@ -2,7 +2,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { IUser, Permission, UserRole } from '@bookify/shared-types';
 
-export interface UserDocument extends IUser, Document {
+export interface UserDocument extends Omit<IUser, '_id'>, Document {
   passwordHash: string;
   comparePassword(candidate: string): Promise<boolean>;
 }

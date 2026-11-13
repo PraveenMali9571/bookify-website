@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { LanguageProvider } from '../i18n/LanguageContext';
-import { Navbar } from '../components/common/Navbar';
-import { Footer } from '../components/common/Footer';
-import { VisitorLeadPopup } from '../components/common/VisitorLeadPopup';
+import { SiteHeader } from '../components/site/site-header';
+import { SiteFooter } from '../components/site/site-footer';
+import { VisitorPopup } from '../components/site/visitor-popup';
 
 export const metadata: Metadata = {
-  title: 'Bookify — Parcel, Courier & Logistics | Udaipur, Rajasthan',
+  title: 'Bookify — Your Parcel Shipping Partner in Udaipur',
   description:
-    'Reliable parcel delivery, courier solutions, and doorstep pickup coordination in Udaipur, Rajasthan. Safe shipping for individuals, shops, and growing businesses.',
+    'Reliable parcel and courier solutions for individuals, shops and growing businesses in Udaipur, Rajasthan. Doorstep pickup coordination and partner couriers.',
   keywords: [
     'Parcel delivery service in Udaipur',
     'Courier service in Udaipur',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Bookify — Your Parcel Shipping Partner in Udaipur',
-    description: 'Affordable and reliable parcel and courier solutions with doorstep pickup in Udaipur.',
+    description: 'Reliable parcel and courier solutions with doorstep pickup in Udaipur.',
     url: 'https://bookify.in',
     siteName: 'Bookify Logistics',
     locale: 'en_IN',
@@ -45,7 +45,7 @@ export default function RootLayout({
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'Bookify — Parcel | Courier | Logistics',
-    image: 'https://bookify.in/logo.png',
+    image: 'https://bookify.in/assets/hero-parcels.jpg',
     '@id': 'https://bookify.in',
     url: 'https://bookify.in',
     telephone: '+919571612594',
@@ -74,20 +74,25 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Mukta:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-bookify-cream text-bookify-brown antialiased">
+      <body className="min-h-screen flex flex-col bg-background text-foreground antialiased selection:bg-gold selection:text-foreground">
         <LanguageProvider>
-          <Navbar />
+          <SiteHeader />
           <main className="flex-grow">{children}</main>
-          <Footer />
-          <VisitorLeadPopup />
+          <SiteFooter />
+          <VisitorPopup />
         </LanguageProvider>
       </body>
     </html>
   );
 }
-

@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IAuditLog } from '@bookify/shared-types';
 
-export interface AuditLogDocument extends IAuditLog, Document {}
+export interface AuditLogDocument extends Omit<IAuditLog, '_id'>, Document {}
 
 const AuditLogSchema = new Schema<AuditLogDocument>(
   {

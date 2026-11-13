@@ -42,7 +42,7 @@ export class BookingController {
   // Admin endpoint: Get single booking detail
   async getBookingById(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       const booking = await bookingService.getBookingByBookingId(id);
       if (!booking) {
         sendError(res, 'Booking not found', 404);
@@ -57,7 +57,7 @@ export class BookingController {
   // Admin endpoint: Update booking status (approve, reject, processing)
   async updateBookingStatus(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
+      const id = req.params.id as string;
       const { status, notes, assignedCarrier, carrierTrackingNumber } = req.body;
 
       const updated = await bookingService.updateBookingStatus(

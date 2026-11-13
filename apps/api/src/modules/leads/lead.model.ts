@@ -1,8 +1,8 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { ILead, IWebsiteVisitorLead } from '@bookify/shared-types';
 
-export interface LeadDocument extends ILead, Document {}
-export interface WebsiteVisitorLeadDocument extends IWebsiteVisitorLead, Document {}
+export interface LeadDocument extends Omit<ILead, '_id'>, Document {}
+export interface WebsiteVisitorLeadDocument extends Omit<IWebsiteVisitorLead, '_id'>, Document {}
 
 const LeadSchema = new Schema<LeadDocument>(
   {

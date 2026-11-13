@@ -5,10 +5,70 @@ const config: Config = {
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
+    './lib/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['var(--font-display)', 'Fraunces', 'Mukta', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'Plus Jakarta Sans', 'Mukta', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        primary: {
+          DEFAULT: 'var(--primary)',
+          glow: 'var(--primary-glow)',
+          deep: 'var(--primary-deep)',
+          foreground: 'var(--primary-foreground)',
+        },
+        gold: {
+          DEFAULT: 'var(--gold)',
+          soft: 'var(--gold-soft)',
+          foreground: 'var(--gold-foreground)',
+        },
+        background: 'var(--background)',
+        foreground: 'var(--foreground)',
+        surface: 'var(--surface)',
+        card: {
+          DEFAULT: 'var(--card)',
+          foreground: 'var(--card-foreground)',
+        },
+        popover: {
+          DEFAULT: 'var(--popover)',
+          foreground: 'var(--popover-foreground)',
+        },
+        secondary: {
+          DEFAULT: 'var(--secondary)',
+          foreground: 'var(--secondary-foreground)',
+        },
+        muted: {
+          DEFAULT: 'var(--muted)',
+          foreground: 'var(--muted-foreground)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+          foreground: 'var(--accent-foreground)',
+        },
+        success: {
+          DEFAULT: 'var(--success)',
+          foreground: 'var(--success-foreground)',
+        },
+        warning: {
+          DEFAULT: 'var(--warning)',
+          foreground: 'var(--warning-foreground)',
+        },
+        info: {
+          DEFAULT: 'var(--info)',
+          foreground: 'var(--info-foreground)',
+        },
+        destructive: {
+          DEFAULT: 'var(--destructive)',
+          foreground: 'var(--destructive-foreground)',
+        },
+        border: 'var(--border)',
+        input: 'var(--input)',
+        ring: 'var(--ring)',
+
+        // Backwards compatibility with previous bookify-* classes
         bookify: {
           maroon: '#800020',
           'maroon-dark': '#5A0017',
@@ -23,15 +83,31 @@ const config: Config = {
           'brown-light': '#5A3D3D',
         },
       },
-      boxShadow: {
-        'clay-card': '8px 8px 18px rgba(53, 27, 27, 0.07), -8px -8px 18px rgba(255, 255, 255, 0.85)',
-        'clay-card-hover': '12px 12px 24px rgba(53, 27, 27, 0.12), -10px -10px 20px rgba(255, 255, 255, 0.95)',
-        'clay-inset': 'inset 3px 3px 6px rgba(53, 27, 27, 0.08), inset -3px -3px 6px rgba(255, 255, 255, 0.8)',
-        'clay-btn-maroon': '4px 6px 14px rgba(128, 0, 32, 0.35), inset 1px 1px 2px rgba(255, 255, 255, 0.3)',
-        'clay-btn-gold': '4px 6px 14px rgba(214, 168, 75, 0.35), inset 1px 1px 2px rgba(255, 255, 255, 0.4)',
-      },
       borderRadius: {
+        '2xl': '1.25rem',
+        '3xl': '1.75rem',
+        '4xl': '2.5rem',
         clay: '1.25rem',
+      },
+      keyframes: {
+        float: {
+          '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+          '50%': { transform: 'translateY(-14px) rotate(-1deg)' },
+        },
+        rise: {
+          from: { opacity: '0', transform: 'translateY(18px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'pulse-ring': {
+          '0%': { boxShadow: '0 0 0 0 rgba(214, 168, 75, 0.6)' },
+          '70%': { boxShadow: '0 0 0 14px transparent' },
+          '100%': { boxShadow: '0 0 0 0 transparent' },
+        },
+      },
+      animation: {
+        float: 'float 6s ease-in-out infinite',
+        rise: 'rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'pulse-ring': 'pulse-ring 2.4s ease-out infinite',
       },
     },
   },
@@ -39,4 +115,3 @@ const config: Config = {
 };
 
 export default config;
-

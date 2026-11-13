@@ -1,7 +1,7 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IBlogPost } from '@bookify/shared-types';
 
-export interface BlogPostDocument extends IBlogPost, Document {}
+export interface BlogPostDocument extends Omit<IBlogPost, '_id'>, Document {}
 
 const BlogPostSchema = new Schema<BlogPostDocument>(
   {

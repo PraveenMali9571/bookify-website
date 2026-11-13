@@ -3,7 +3,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 import { ENV } from '../../config/env.js';
 import { IGoogleSheetSyncJob, SyncEntity, SyncStatus } from '@bookify/shared-types';
 
-export interface GoogleSheetSyncJobDocument extends IGoogleSheetSyncJob, Document {}
+export interface GoogleSheetSyncJobDocument extends Omit<IGoogleSheetSyncJob, '_id'>, Document {}
 
 const GoogleSheetSyncJobSchema = new Schema<GoogleSheetSyncJobDocument>(
   {
