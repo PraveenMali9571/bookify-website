@@ -131,7 +131,7 @@ npm run dev:web
 
 ### 3. Default Administrative Access
 - **Admin Login:** [http://localhost:3000/admin/login](http://localhost:3000/admin/login)
-- **Email:** `admin@bookify.in`
+- **Email:** `admin@bookify`
 - **Password:** `BookifyAdmin@2026`
 - **Public Portal:** [http://localhost:3000](http://localhost:3000)
 - **Parcel Booking Form:** [http://localhost:3000/booking](http://localhost:3000/booking)
