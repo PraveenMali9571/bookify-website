@@ -20,16 +20,30 @@ const COORDINATORS: Coordinator[] = [
   {
     name: 'Chetan Mali',
     nameHi: 'चेतन माली',
-    role: 'Operations Coordinator',
-    roleHi: 'ऑपरेशन्स समन्वयक',
+    role: 'Operations & Booking Handler',
+    roleHi: 'ऑपरेशन्स एवं बुकिंग',
     phone: '9166882968',
   },
   {
     name: 'Praveen Mali',
     nameHi: 'प्रवीण माली',
-    role: 'Customer Support & Dispatch Desk',
-    roleHi: 'ग्राहक सहायता एवं डिस्पैच डेस्क',
+    role: 'Customer Support & Booking Handler',
+    roleHi: 'ग्राहक सहायता एवं बुकिंग',
     phone: '9571612594',
+  },
+  {
+    name: 'Tarun Mali',
+    nameHi: 'तरुण माली',
+    role: 'Parcel Booking & Dispatch Coordination',
+    roleHi: 'पार्सल बुकिंग एवं प्रेषण',
+    phone: '9079608692',
+  },
+  {
+    name: 'Dheeraj Mali',
+    nameHi: 'धीरज माली',
+    role: 'Pickup & Parcel Handling',
+    roleHi: 'पिकअप एवं पार्सल हैंडलिंग',
+    phone: '8233603092',
   },
 ];
 
@@ -42,39 +56,43 @@ export function FloatingContact() {
 
   return (
     <>
-      {/* Floating Buttons on the LEFT side of the viewport */}
+      {/* Floating Buttons on the RIGHT side of the viewport */}
       <aside
         aria-label="Direct Contact Options"
-        className="fixed left-4 bottom-6 z-40 flex flex-col items-start gap-3 print:hidden"
+        className="fixed right-2.5 bottom-4 sm:right-4 sm:bottom-6 z-40 flex flex-col items-end gap-2 sm:gap-3 print:hidden"
       >
-        {/* WhatsApp Floating Button */}
+        {/* WhatsApp Floating Button - 3D Puffy Clay Style */}
         <button
           type="button"
           onClick={() => setIsWhatsAppOpen(true)}
           aria-label={isHindi ? 'व्हाट्सऐप पर संपर्क करें' : 'Contact via WhatsApp'}
-          className="group relative flex items-center gap-2 rounded-full bg-[#25D366] text-white p-3 sm:px-4 sm:py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2"
+          className="group relative flex items-center justify-center rounded-full text-white w-11 h-11 sm:w-auto sm:h-auto sm:px-5 sm:py-3 sm:gap-2 font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#25D366] cursor-pointer shadow-lg"
           style={{
-            boxShadow: '0 8px 16px -2px rgba(37, 211, 102, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.4)',
+            background: 'linear-gradient(180deg, #44E87C 0%, #25D366 52%, #1DA851 100%)',
+            boxShadow:
+              '0 12px 24px -3px rgba(37, 211, 102, 0.45), 0 4px 8px -2px rgba(0, 0, 0, 0.1), inset 0 1px 2px rgba(255, 255, 255, 0.3), inset 0 -2px 4px rgba(0, 0, 0, 0.2)',
           }}
         >
-          <MessageCircle className="h-5 w-5 fill-current" />
-          <span className="hidden sm:inline text-xs font-bold tracking-wide">
+          <MessageCircle className="h-5 w-5 fill-current shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]" />
+          <span className="hidden sm:inline text-xs sm:text-sm font-extrabold tracking-wide drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)] whitespace-nowrap">
             {isHindi ? 'व्हाट्सऐप' : 'WhatsApp'}
           </span>
         </button>
 
-        {/* Direct Call Floating Button */}
+        {/* Direct Call Floating Button - 3D Puffy Clay Style */}
         <button
           type="button"
           onClick={() => setIsCallOpen(true)}
           aria-label={isHindi ? 'सीधे फोन पर संपर्क करें' : 'Call Udaipur Desk'}
-          className="group relative flex items-center gap-2 rounded-full bg-primary text-primary-foreground p-3 sm:px-4 sm:py-3 font-semibold shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          className="group relative flex items-center justify-center rounded-full text-white w-11 h-11 sm:w-auto sm:h-auto sm:px-5 sm:py-3 sm:gap-2 font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#800020] cursor-pointer shadow-lg"
           style={{
-            boxShadow: '0 8px 16px -2px rgba(107, 29, 42, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.3)',
+            background: 'linear-gradient(180deg, #9E1B3B 0%, #800020 52%, #5A0017 100%)',
+            boxShadow:
+              '0 12px 24px -3px rgba(128, 0, 32, 0.45), 0 4px 8px -2px rgba(0, 0, 0, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.25), inset 0 -2px 4px rgba(0, 0, 0, 0.25)',
           }}
         >
-          <Phone className="h-5 w-5" />
-          <span className="hidden sm:inline text-xs font-bold tracking-wide">
+          <Phone className="h-5 w-5 shrink-0 drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]" />
+          <span className="hidden sm:inline text-xs sm:text-sm font-extrabold tracking-wide drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)] whitespace-nowrap">
             {isHindi ? 'कॉल करें' : 'Call Desk'}
           </span>
         </button>
@@ -154,3 +172,4 @@ export function FloatingContact() {
     </>
   );
 }
+

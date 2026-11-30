@@ -8,8 +8,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev:all",
-    "dev:all": "npm run --prefix apps/api dev & npm run --prefix apps/web dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:all": "node scripts/dev.mjs",
     "dev:api": "npm run --prefix apps/api dev",
     "dev:web": "npm run --prefix apps/web dev",
     "build": "npm run build --workspaces",

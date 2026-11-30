@@ -1,0 +1,8 @@
+flowchart LR
+  API["@bookify/api"] -->|"googleapis v4 JWT Auth"| GSheets["Google Sheets API"]
+  API -.->|"ENABLE_INDIA_POST_INTEGRATION=false"| IndiaPost["India Post Adapter (Stub)"]
+  API -.->|"ENABLE_RAILWAY_INTEGRATION=false"| Railway["Railway PMS Adapter (Stub)"]
+  API -->|"Always enabled manual adapter"| PrivateCourier["Private Courier Adapter (Stub)"]
+  Web["@bookify/web /api/send-whatsapp"] -->|"Meta Graph API v21.0 (if token set)"| MetaWA["WhatsApp Cloud API"]
+  Web -->|"wa.me deep links"| WhatsAppWeb["WhatsApp Click-to-Chat"]
+  Web -->|"iframe embed"| GMaps["Google Maps Embed"]

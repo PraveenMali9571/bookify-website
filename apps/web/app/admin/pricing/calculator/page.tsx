@@ -51,16 +51,16 @@ export default function AdminPricingCalculatorPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-black text-bookify-maroon font-serif">
+      <div className="text-center">
+        <div className="flex items-center justify-center gap-2">
+          <h1 className="text-2xl font-black text-bookify-maroon font-serif text-center">
             Internal Volumetric & Retail Price Calculator
           </h1>
           <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">
             Staff Only
           </span>
         </div>
-        <p className="text-xs text-stone-600 mt-0.5">
+        <p className="text-xs text-stone-600 mt-0.5 text-center">
           Computes volumetric vs actual chargeable weight and generates tariff quotes backed by the backend pricing engine.
         </p>
       </div>

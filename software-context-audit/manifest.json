@@ -1,0 +1,21 @@
+{
+  "projectName": "Bookify (bookify-monorepo)",
+  "auditTimestamp": "2026-11-26T18:53:00+05:30",
+  "gitBranch": "master",
+  "gitCommit": "f689c5b08b3e2b132cdc018e6580daae6c06f500",
+  "masterEntryPoint": "00_AI_CONTEXT_MASTER.md",
+  "counts": {
+    "files": 214,
+    "endpoints": 47,
+    "features": 21,
+    "frontendRoutes": 31,
+    "components": 29,
+    "functions": 33,
+    "databaseModels": 12,
+    "businessRules": 12,
+    "workflows": 5,
+    "integrations": 8,
+    "jobsAndEvents": 4,
+    "tests": 8
+  }
+}

@@ -40,7 +40,8 @@ export class BlogController {
       }
       const blogs = await BlogPostModel.find({ status: 'PUBLISHED' })
         .sort({ publishedAt: -1 })
-        .select('-contentEn -contentHi');
+        .select('-contentEn -contentHi')
+        .lean();
       sendSuccess(res, blogs, 'Published articles');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to fetch blogs', 500);

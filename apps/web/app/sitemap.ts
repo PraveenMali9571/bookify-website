@@ -7,9 +7,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Public pages only (admin pages strictly excluded)
   const routes = [
     '',
+    '/rate-chart',
     '/about',
     '/services',
-    '/booking',
     '/business-shipping',
     '/contact',
     '/documents',
@@ -22,7 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${siteUrl}${route}`,
     lastModified: now,
     changeFrequency: route === '' || route === '/blogs' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : route === '/booking' ? 0.9 : 0.8,
+    priority: route === '' ? 1.0 : 0.8,
   }));
 }
 

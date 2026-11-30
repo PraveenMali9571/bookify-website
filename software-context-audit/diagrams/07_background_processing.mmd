@@ -1,0 +1,7 @@
+flowchart LR
+  Trigger["Booking / Lead / Customer Mutation"] --> Outbox["GoogleSheetSyncJobModel (status=PENDING)"]
+  Outbox -->|"Immediate async call"| Worker["SheetsService.processJob()"]
+  Timer["30s setInterval Worker (server.ts)"] -->|"Poll PENDING/FAILED & attemptCount < 5"| Worker
+  Worker -->|"Per-key lock (targetTab:entityId)"| GoogleAPI["Google Sheets v4 API"]
+  GoogleAPI -->|"Success"| Done["Job status = SUCCESS; Customer.sheetsSyncStatus = SYNCED"]
+  GoogleAPI -->|"Error"| Retry["Exponential backoff 30s * 2^(attempt-1), max 5 attempts"]

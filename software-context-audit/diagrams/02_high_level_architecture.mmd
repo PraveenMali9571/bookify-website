@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph Client["Frontend (@bookify/web - Next.js 15 / React 19)"]
+    PublicPages["Public SSR/CSR Pages /(public)/*"]
+    CustomerPortal["Customer Portal /(customer)/customer/*"]
+    AdminConsole["Admin Console /admin/*"]
+    NextAPI["Next.js Route /api/send-whatsapp"]
+  end
+
+  subgraph Shared["Workspace Packages"]
+    Types["@bookify/shared-types"]
+    Validation["@bookify/validation (Zod)"]
+    Translations["@bookify/translations (EN/HI)"]
+  end
+
+  subgraph Backend["Backend (@bookify/api - Express 4 Modular Monolith)"]
+    Middleware["Helmet, CORS, Cookie Parser, Rate Limiter, Auth/CustomerAuth JWT, RBAC, CSRF, Zod Validate"]
+    Modules["Modules: auth, users, bookings, customers, pricing, leads, documents, blogs, sheets, notifications, counters, carriers, audit"]
+    SocketIO["Socket.IO Server (/admin:notifications)"]
+    SyncWorker["Sheets Outbox Worker (30s interval)"]
+  end
+
+  Client --> Shared
+  Backend --> Shared
+  Client -->|"HTTP JSON + Cookies/Bearer"| Middleware
+  Middleware --> Modules
+  Modules --> MongoDB[("MongoDB")]
+  Modules --> SocketIO
+  SyncWorker --> GoogleSheets["Google Sheets v4"]

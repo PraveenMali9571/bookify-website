@@ -1,0 +1,61 @@
+[
+  {
+    "id": "FLOW-0001",
+    "name": "Customer Self-Registration & Admin Approval",
+    "actor": "Customer & Admin",
+    "steps": [
+      "Customer submits /customer/register",
+      "API creates PENDING_APPROVAL Customer + 2 Sheets outbox jobs + Admin Notification + Socket.IO event",
+      "Admin approves in /admin/customers",
+      "API allocates BK-CUS-XXXXXX + 24h single-use setupToken",
+      "Customer sets password at /customer/setup-password",
+      "Customer signs in at /customer/login"
+    ]
+  },
+  {
+    "id": "FLOW-0002",
+    "name": "Authenticated Customer Parcel Booking & Slip Print",
+    "actor": "Approved Customer",
+    "steps": [
+      "Customer opens /customer/book",
+      "Hydrates registeredAddress; optional per-booking override or permanent profile update",
+      "Submits CustomerParcelBookingSchema with idempotencyKey",
+      "API allocates IST dailySerial & BKF-YYYYMMDD-XXXXXX",
+      "Admin notified via Socket.IO",
+      "Customer views/prints slip at /customer/shipment/[id] or exports .xlsx"
+    ]
+  },
+  {
+    "id": "FLOW-0003",
+    "name": "Admin Booking Review & Status Transition",
+    "actor": "Admin / Operations",
+    "steps": [
+      "Admin views /admin/bookings",
+      "Updates status, carrier, AWB tracking, notes via PATCH /api/v1/bookings/:id/status",
+      "API appends statusHistory, logs AuditLog, queues Sheets sync"
+    ]
+  },
+  {
+    "id": "FLOW-0004",
+    "name": "WhatsApp Shipment Inquiry",
+    "actor": "Public Visitor",
+    "steps": [
+      "Visitor submits ShipmentInquiryCard or WhatsAppInquiryModal",
+      "POST /api/send-whatsapp formats WhatsApp message",
+      "Sends via Meta Cloud API if configured, else mocks",
+      "Forwards lead to /leads/connect (currently mismatched schema)",
+      "Returns wa.me link"
+    ]
+  },
+  {
+    "id": "FLOW-0005",
+    "name": "Customer Token Refresh & Replay Protection",
+    "actor": "Customer Browser",
+    "steps": [
+      "401 on /customers/* triggers POST /customers/refresh with HttpOnly cookie",
+      "API verifies CUSTOMER_REFRESH JWT and activeRefreshJtiHash",
+      "On reuse mismatch, increments tokenVersion & revokes session",
+      "On match, rotates access & refresh tokens"
+    ]
+  }
+]

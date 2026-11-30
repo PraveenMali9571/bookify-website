@@ -73,7 +73,7 @@ export class PricingService {
     if (!isDbConnected) {
       return memoryRules;
     }
-    return PricingRuleModel.find().sort({ updatedAt: -1 });
+    return PricingRuleModel.find().sort({ updatedAt: -1 }).lean();
   }
 
   async getActiveRules(): Promise<any[]> {
@@ -81,7 +81,7 @@ export class PricingService {
     if (!isDbConnected) {
       return memoryRules.filter((r) => r.status === 'ACTIVE');
     }
-    return PricingRuleModel.find({ status: 'ACTIVE' }).sort({ destinationZone: 1, baseRateInr: 1 });
+    return PricingRuleModel.find({ status: 'ACTIVE' }).sort({ destinationZone: 1, baseRateInr: 1 }).lean();
   }
 
   async createRule(data: Partial<IPricingRule>, userId?: string): Promise<any> {

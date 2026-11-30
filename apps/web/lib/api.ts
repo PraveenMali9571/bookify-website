@@ -1,6 +1,41 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
 
-async function fetcher(endpoint: string, options: RequestInit = {}) {
+let activeRefreshPromise: Promise<boolean> | null = null;
+
+async function refreshCustomerToken(): Promise<boolean> {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      const url = `${API_BASE_URL}/customers/refresh`;
+      const res = await fetch(url, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!res.ok) {
+        return false;
+      }
+
+      const data = await res.json();
+      if (data?.success && typeof window !== 'undefined' && data?.data?.customer) {
+        localStorage.setItem('bookify_customer_data', JSON.stringify(data.data.customer));
+      }
+      return Boolean(data?.success);
+    } catch {
+      return false;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
+async function fetcher(endpoint: string, options: RequestInit = {}, isRetry = false): Promise<any> {
   const url = `${API_BASE_URL}${endpoint}`;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -9,6 +44,7 @@ async function fetcher(endpoint: string, options: RequestInit = {}) {
 
   const response = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers,
   });
 
@@ -16,6 +52,41 @@ async function fetcher(endpoint: string, options: RequestInit = {}) {
 
   if (!response.ok) {
     const errorMsg = data?.error || data?.message || `Request failed with status ${response.status}`;
+
+    // Handle 401 Unauthorized
+    if (response.status === 401 && typeof window !== 'undefined') {
+      const isAuthEndpoint =
+        endpoint.startsWith('/auth/login') ||
+        endpoint.startsWith('/customers/login') ||
+        endpoint.startsWith('/customers/refresh');
+
+      // Attempt silent HttpOnly cookie refresh for customer routes before logging out
+      if (!isAuthEndpoint && !isRetry && endpoint.startsWith('/customers')) {
+        const refreshed = await refreshCustomerToken();
+        if (refreshed) {
+          return fetcher(endpoint, { ...options, headers }, true);
+        }
+      }
+
+      // If refresh failed or for admin 401s, perform clean redirection
+      if (!isAuthEndpoint) {
+        const path = window.location.pathname;
+        if (path.startsWith('/admin') && path !== '/admin/login') {
+          localStorage.removeItem('bookify_admin_token');
+          localStorage.removeItem('bookify_admin_user');
+          window.location.replace('/admin/login');
+        } else if (
+          path.startsWith('/customer') &&
+          path !== '/customer/login' &&
+          path !== '/customer/register' &&
+          path !== '/customer/setup-password'
+        ) {
+          localStorage.removeItem('bookify_customer_data');
+          window.location.replace('/customer/login');
+        }
+      }
+    }
+
     throw new Error(errorMsg);
   }
 
@@ -70,13 +141,34 @@ export async function adminLogin(credentials: { email: string; pass: string }) {
   });
 }
 
-export async function adminGetBookings(token: string, query: { status?: string; search?: string; page?: number } = {}) {
+export async function adminGetBookings(
+  token: string,
+  query: {
+    status?: string;
+    search?: string;
+    customerId?: string;
+    dateKey?: string;
+    unlinkedOnly?: boolean;
+    page?: number;
+    limit?: number;
+  } = {}
+) {
   const params = new URLSearchParams();
   if (query.status) params.append('status', query.status);
   if (query.search) params.append('search', query.search);
+  if (query.customerId) params.append('customerId', query.customerId);
+  if (query.dateKey) params.append('dateKey', query.dateKey);
+  if (query.unlinkedOnly) params.append('unlinkedOnly', 'true');
   if (query.page) params.append('page', query.page.toString());
+  if (query.limit) params.append('limit', query.limit.toString());
 
   return fetcher(`/bookings?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminGetBookingById(token: string, bookingId: string) {
+  return fetcher(`/bookings/${encodeURIComponent(bookingId)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
@@ -84,12 +176,218 @@ export async function adminGetBookings(token: string, query: { status?: string; 
 export async function adminUpdateBookingStatus(
   token: string,
   bookingId: string,
-  update: { status: string; notes?: string; assignedCarrier?: string; carrierTrackingNumber?: string }
+  update: {
+    status: string;
+    notes?: string;
+    assignedCarrier?: string;
+    carrierTrackingNumber?: string;
+    finalPriceInr?: number;
+  }
 ) {
-  return fetcher(`/bookings/${bookingId}/status`, {
+  return fetcher(`/bookings/${encodeURIComponent(bookingId)}/status`, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify(update),
+  });
+}
+
+export async function adminGetCustomerBookingSummaries(
+  token: string,
+  query: {
+    search?: string;
+    customerStatus?: string;
+    operationalFilter?: string;
+    page?: number;
+    limit?: number;
+  } = {},
+  signal?: AbortSignal
+) {
+  const params = new URLSearchParams();
+  if (query.search) params.append('search', query.search);
+  if (query.customerStatus) params.append('customerStatus', query.customerStatus);
+  if (query.operationalFilter) params.append('operationalFilter', query.operationalFilter);
+  if (query.page) params.append('page', query.page.toString());
+  if (query.limit) params.append('limit', query.limit.toString());
+
+  return fetcher(`/bookings/admin/customers?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+}
+
+export async function adminGetCustomerCalendar(
+  token: string,
+  customerId: string,
+  month: string,
+  signal?: AbortSignal
+) {
+  return fetcher(
+    `/bookings/admin/customers/${encodeURIComponent(customerId)}/calendar?month=${encodeURIComponent(month)}`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    }
+  );
+}
+
+export async function adminGetCustomerDateBookings(
+  token: string,
+  customerId: string,
+  query: {
+    date: string;
+    status?: string;
+    pickupStatus?: string;
+    paymentStatus?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  },
+  signal?: AbortSignal
+) {
+  const params = new URLSearchParams();
+  params.append('date', query.date);
+  if (query.status) params.append('status', query.status);
+  if (query.pickupStatus) params.append('pickupStatus', query.pickupStatus);
+  if (query.paymentStatus) params.append('paymentStatus', query.paymentStatus);
+  if (query.search) params.append('search', query.search);
+  if (query.page) params.append('page', query.page.toString());
+  if (query.limit) params.append('limit', query.limit.toString());
+
+  return fetcher(`/bookings/admin/customers/${encodeURIComponent(customerId)}/by-date?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+}
+
+export async function adminUpdateBookingDetails(token: string, bookingId: string, payload: any) {
+  return fetcher(`/bookings/${encodeURIComponent(bookingId)}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateBookingPickup(
+  token: string,
+  bookingId: string,
+  payload: { status: 'PENDING' | 'COMPLETED'; completedAt?: string; notes?: string; correctionReason?: string }
+) {
+  return fetcher(`/bookings/${encodeURIComponent(bookingId)}/pickup`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateBookingPayment(
+  token: string,
+  bookingId: string,
+  payload: {
+    status: 'PENDING' | 'COMPLETED';
+    amountInr?: number;
+    completedAt?: string;
+    reference?: string;
+    mode?: string;
+    notes?: string;
+    correctionReason?: string;
+  }
+) {
+  return fetcher(`/bookings/${encodeURIComponent(bookingId)}/payment`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminBulkUpdateBookings(
+  token: string,
+  payload: {
+    bookingIds: string[];
+    action: 'STATUS' | 'PICKUP';
+    status?: string;
+    pickupStatus?: 'PENDING' | 'COMPLETED';
+    completedAt?: string;
+    notes?: string;
+    assignedCarrier?: string;
+  }
+) {
+  return fetcher('/bookings/admin/bulk', {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminFetchSingleBookingPdfBlob(token: string, bookingId: string): Promise<Blob> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const res = await fetch(`${apiUrl}/bookings/${encodeURIComponent(bookingId)}/pdf`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => null);
+    throw new Error(errJson?.error || `Failed to download PDF (status ${res.status})`);
+  }
+  return res.blob();
+}
+
+export async function adminFetchBatchBookingsPdfBlob(
+  token: string,
+  customerId: string,
+  dateKey: string
+): Promise<Blob> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const res = await fetch(
+    `${apiUrl}/bookings/admin/customers/${encodeURIComponent(customerId)}/pdf?date=${encodeURIComponent(dateKey)}`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => null);
+    throw new Error(errJson?.error || `Failed to download batch PDF (status ${res.status})`);
+  }
+  return res.blob();
+}
+
+export async function adminFetchBookingsExcelBlob(
+  token: string,
+  query: { customerId?: string; date?: string }
+): Promise<{ blob: Blob; fileName: string }> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const params = new URLSearchParams();
+  if (query.customerId) params.append('customerId', query.customerId);
+  if (query.date) params.append('date', query.date);
+
+  const res = await fetch(`${apiUrl}/bookings/admin/export/excel?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => null);
+    throw new Error(errJson?.error || `Failed to download Excel (status ${res.status})`);
+  }
+  const cd = res.headers.get('Content-Disposition') || '';
+  const match = cd.match(/filename="([^"]+)"/);
+  const fileName = match?.[1] || `Bookify_Bookings_${query.date || 'Export'}.xlsx`;
+  return { blob: await res.blob(), fileName };
+}
+
+export async function adminGetCustomFieldDefinitions(token: string, activeOnly = false) {
+  return fetcher(`/bookings/admin/custom-fields?activeOnly=${activeOnly ? 'true' : 'false'}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminCreateCustomFieldDefinition(token: string, payload: any) {
+  return fetcher('/bookings/admin/custom-fields', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateCustomFieldDefinition(token: string, id: string, payload: any) {
+  return fetcher(`/bookings/admin/custom-fields/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify(payload),
   });
 }
 
@@ -126,4 +424,259 @@ export async function adminGetSyncJobs(token: string) {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+// ------------------------------------------
+// Admin Customer Management APIs
+// ------------------------------------------
+
+export async function adminGetCustomers(
+  token: string,
+  query: { status?: string; search?: string; page?: number; limit?: number } = {}
+) {
+  const params = new URLSearchParams();
+  if (query.status) params.append('status', query.status);
+  if (query.search) params.append('search', query.search);
+  if (query.page) params.append('page', query.page.toString());
+  if (query.limit) params.append('limit', query.limit.toString());
+
+  return fetcher(`/customers/admin?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminGetCustomerById(token: string, id: string) {
+  return fetcher(`/customers/admin/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminApproveCustomer(token: string, id: string) {
+  return fetcher(`/customers/admin/${id}/approve`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminRejectCustomer(token: string, id: string, reason: string) {
+  return fetcher(`/customers/admin/${id}/reject`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function adminSuspendCustomer(token: string, id: string, reason: string) {
+  return fetcher(`/customers/admin/${id}/suspend`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function adminGetNotifications(token: string, isRead?: boolean) {
+  const params = new URLSearchParams();
+  if (typeof isRead === 'boolean') params.append('isRead', isRead.toString());
+
+  return fetcher(`/notifications?${params.toString()}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminMarkNotificationRead(token: string, id: string) {
+  return fetcher(`/notifications/${id}/read`, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminGetUnreadNotificationCount(token: string) {
+  return fetcher('/notifications/unread-count', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminMarkAllNotificationsRead(token: string) {
+  return fetcher('/notifications/mark-all-read', {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+// ------------------------------------------
+// Customer Portal APIs
+// ------------------------------------------
+
+export async function customerRegister(data: any) {
+  return fetcher('/customers/register', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function customerVerifyToken(token: string) {
+  return fetcher(`/customers/verify-token?token=${encodeURIComponent(token)}`);
+}
+
+export async function customerSetupPassword(payload: { token: string; password: string; confirmPassword: string }) {
+  return fetcher('/customers/setup-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function customerLogin(credentials: { identifier: string; password: string }) {
+  return fetcher('/customers/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  });
+}
+
+export async function customerRefreshToken() {
+  return fetcher('/customers/refresh', {
+    method: 'POST',
+  });
+}
+
+export async function customerLogout() {
+  try {
+    await fetcher('/customers/logout', {
+      method: 'POST',
+    });
+  } catch {
+    // Ignore network error on logout
+  } finally {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('bookify_customer_data');
+      window.location.replace('/customer/login');
+    }
+  }
+}
+
+export async function customerGetProfile(token?: string) {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return fetcher('/customers/me', { headers });
+}
+
+export async function customerBookParcel(token: string | undefined, bookingData: any) {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return fetcher('/customers/bookings', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(bookingData),
+  });
+}
+
+export async function customerGetBookings(
+  token?: string,
+  query: { page?: number; limit?: number; status?: string; search?: string } = {}
+) {
+  const params = new URLSearchParams();
+  if (query.page) params.append('page', query.page.toString());
+  if (query.limit) params.append('limit', query.limit.toString());
+  if (query.status) params.append('status', query.status);
+  if (query.search) params.append('search', query.search);
+
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  return fetcher(`/customers/bookings?${params.toString()}`, {
+    headers,
+  });
+}
+
+export async function customerGetTodayBookings(token?: string, date?: string) {
+  const params = new URLSearchParams();
+  if (date) params.append('date', date);
+
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  return fetcher(`/customers/bookings/today?${params.toString()}`, {
+    headers,
+  });
+}
+
+export async function customerGetBookingById(token: string | undefined, id: string) {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  return fetcher(`/customers/bookings/${id}`, {
+    headers,
+  });
+}
+
+export async function customerUpdateProfileAddress(addressData: {
+  addressLine1: string;
+  addressLine2?: string;
+  landmark?: string;
+  city: string;
+  state: string;
+  pincode: string;
+}) {
+  return fetcher('/customers/address', {
+    method: 'PATCH',
+    body: JSON.stringify(addressData),
+  });
+}
+
+export async function customerUploadBusinessLogo(payload: {
+  fileName: string;
+  mimeType: 'image/png' | 'image/jpeg' | 'image/webp';
+  dataBase64: string;
+}) {
+  return fetcher('/customers/business-logo', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function customerUpdateBusinessProfile(payload: {
+  businessName?: string;
+  businessLogoUrl?: string;
+  clearLogo?: boolean;
+}) {
+  return fetcher('/customers/business-profile', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function customerFetchBookingPdfBlob(id: string): Promise<Blob> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const res = await fetch(`${apiUrl}/customers/bookings/${encodeURIComponent(id)}/pdf`, {
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => null);
+    throw new Error(errJson?.error || `Failed to download PDF (${res.status})`);
+  }
+  return res.blob();
+}
+
+export async function customerFetchBulkPdfBlob(date?: string): Promise<Blob> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const params = new URLSearchParams();
+  if (date) params.append('date', date);
+  const res = await fetch(`${apiUrl}/customers/bookings/export/pdf?${params.toString()}`, {
+    credentials: 'include',
+  });
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => null);
+    throw new Error(errJson?.error || `Failed to download bulk PDF (${res.status})`);
+  }
+  return res.blob();
+}
+
+export function resolveApiAssetUrl(relativeOrAbsoluteUrl?: string): string {
+  if (!relativeOrAbsoluteUrl) return '';
+  if (/^https?:\/\//i.test(relativeOrAbsoluteUrl) || relativeOrAbsoluteUrl.startsWith('data:')) {
+    return relativeOrAbsoluteUrl;
+  }
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+  const origin = apiUrl.replace(/\/api\/v1\/?$/, '');
+  return `${origin}${relativeOrAbsoluteUrl.startsWith('/') ? '' : '/'}${relativeOrAbsoluteUrl}`;
+}
+
 

@@ -39,11 +39,11 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-black text-bookify-maroon font-serif">
+      <div className="text-center">
+        <h1 className="text-3xl font-black text-bookify-maroon font-serif text-center">
           Operations Overview & Control Desk
         </h1>
-        <p className="text-sm text-stone-600 mt-1">
+        <p className="text-sm text-stone-600 mt-1 text-center">
           Udaipur Logistics Hub • Real-time booking requests, lead dispatch, and confidential tariff controls.
         </p>
       </div>

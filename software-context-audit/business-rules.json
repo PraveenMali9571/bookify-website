@@ -1,0 +1,106 @@
+[
+  {
+    "id": "RULE-0001",
+    "name": "Volumetric Weight Formula",
+    "formula": "(lengthCm * widthCm * heightCm) / divisor (default 5000)",
+    "enforcedIn": [
+      "apps/api/src/modules/pricing/pricing.calculator.ts",
+      "apps/web/lib/shipping.ts"
+    ]
+  },
+  {
+    "id": "RULE-0002",
+    "name": "Chargeable Weight Rule",
+    "formula": "Math.max(actualWeightKg, volumetricWeightKg)",
+    "enforcedIn": [
+      "apps/api/src/modules/pricing/pricing.calculator.ts",
+      "apps/web/lib/india-post-retail-tariffs.ts"
+    ]
+  },
+  {
+    "id": "RULE-0003",
+    "name": "Single Parcel Max Weight",
+    "condition": "actualWeightKg <= 100",
+    "enforcedIn": [
+      "packages/validation/src/index.ts"
+    ]
+  },
+  {
+    "id": "RULE-0004",
+    "name": "Restricted Items & Terms Consent",
+    "condition": "hasRestrictedItems === false && termsAccepted === true",
+    "enforcedIn": [
+      "packages/validation/src/index.ts"
+    ]
+  },
+  {
+    "id": "RULE-0005",
+    "name": "COD Amount Validation",
+    "condition": "If paymentMode === 'COD', codAmount > 0",
+    "enforcedIn": [
+      "packages/validation/src/index.ts"
+    ]
+  },
+  {
+    "id": "RULE-0006",
+    "name": "Custom Reference Fields Limits",
+    "condition": "Max 20 fields per booking, unique keys, non-reserved keys, value <= 20 chars",
+    "enforcedIn": [
+      "packages/validation/src/index.ts",
+      "apps/web/components/forms/SectionCustomFields.tsx"
+    ]
+  },
+  {
+    "id": "RULE-0007",
+    "name": "IST Daily Serial Allocation",
+    "condition": "Sequential 1, 2, 3... scoped per customerId and Asia/Kolkata YYYY-MM-DD",
+    "enforcedIn": [
+      "apps/api/src/modules/counters/counter.service.ts"
+    ]
+  },
+  {
+    "id": "RULE-0008",
+    "name": "Booking Idempotency Key",
+    "condition": "Unique (customerId, idempotencyKey); duplicate returns existing booking with 200",
+    "enforcedIn": [
+      "apps/api/src/modules/bookings/booking.service.ts",
+      "apps/api/src/modules/bookings/booking.model.ts"
+    ]
+  },
+  {
+    "id": "RULE-0009",
+    "name": "Customer Approval & Setup Token",
+    "condition": "Registration starts PENDING_APPROVAL; approval allocates BK-CUS-XXXXXX and 24h SHA-256 hashed single-use setup token",
+    "enforcedIn": [
+      "apps/api/src/modules/customers/customer.service.ts"
+    ]
+  },
+  {
+    "id": "RULE-0010",
+    "name": "Admin vs Customer Auth Isolation",
+    "condition": "Customer JWT (type=CUSTOMER_AUTH) rejected on admin routes & Socket.IO; Admin JWT rejected on customer routes",
+    "enforcedIn": [
+      "apps/api/src/middleware/auth.middleware.ts",
+      "apps/api/src/middleware/customerAuth.middleware.ts",
+      "apps/api/src/modules/notifications/socket.server.ts"
+    ]
+  },
+  {
+    "id": "RULE-0011",
+    "name": "Fail-Fast MongoDB Policy for Customers & Notifications",
+    "condition": "Customer and notification endpoints return 503 if MongoDB readyState !== 1",
+    "enforcedIn": [
+      "apps/api/src/modules/customers/customer.service.ts",
+      "apps/api/src/modules/notifications/notification.service.ts"
+    ]
+  },
+  {
+    "id": "RULE-0012",
+    "name": "India Post & Railway Feature Flags",
+    "condition": "Adapters stay disabled unless ENABLE_INDIA_POST_INTEGRATION=true / ENABLE_RAILWAY_INTEGRATION=true",
+    "enforcedIn": [
+      "apps/api/src/modules/carriers/adapters/india-post.adapter.ts",
+      "apps/api/src/modules/carriers/adapters/railway.adapter.ts"
+    ]
+  }
+]

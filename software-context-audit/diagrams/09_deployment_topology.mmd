@@ -1,0 +1,8 @@
+flowchart TB
+  subgraph DockerCompose["infrastructure/docker/docker-compose.yml"]
+    Mongo["bookify_mongodb (mongo:7.0 :27017)"]
+    APIC["bookify_api (node:22-alpine :5000)"]
+    WebC["bookify_web (node:22-alpine :3000)"]
+    WebC --> APIC
+    APIC --> Mongo
+  end

@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph AdminAuth["Admin / Staff Auth"]
+    ALogin["POST /api/v1/auth/login"] -->|"bcrypt + UserModel"| AJWT["JWT (ENV.JWT_SECRET, 7d)"]
+    AJWT -->|"Bearer Token"| AGuard["authenticateJwt (rejects type=CUSTOMER_AUTH)"]
+    AGuard --> RBAC["requireRole / requirePermission"]
+  end
+
+  subgraph CustomerAuth["Customer Auth"]
+    CReg["POST /api/v1/customers/register"] -->|"PENDING_APPROVAL"| AdminApp["Admin Approve -> BK-CUS-XXXXXX + setupToken (SHA-256)"]
+    AdminApp --> CSetup["POST /api/v1/customers/setup-password"]
+    CSetup --> CLogin["POST /api/v1/customers/login"]
+    CLogin -->|"HttpOnly Cookies + Body"| CJWT["Access JWT (1h) + Refresh JWT (7d, JTI hash)"]
+    CJWT -->|"Cookie or Bearer"| CGuard["authenticateCustomerJwt (checks status=APPROVED & tokenVersion)"]
+    CJWT -->|"POST /customers/refresh"| CRotate["Rotate Refresh JTI / Replay Detection"]
+  end

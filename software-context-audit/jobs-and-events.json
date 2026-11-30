@@ -1,0 +1,31 @@
+[
+  {
+    "id": "JOB-0001",
+    "name": "GoogleSheetSyncWorker",
+    "type": "setInterval (30000ms)",
+    "file": "apps/api/src/modules/sheets/sheets.service.ts",
+    "maxAttempts": 5,
+    "backoff": "30s * 2^(attempt-1)"
+  },
+  {
+    "id": "JOB-0002",
+    "name": "admin:notification",
+    "type": "Socket.IO Event",
+    "room": "admin:notifications",
+    "file": "apps/api/src/modules/notifications/socket.server.ts"
+  },
+  {
+    "id": "JOB-0003",
+    "name": "admin:customer_updated",
+    "type": "Socket.IO Event",
+    "room": "admin:notifications",
+    "file": "apps/api/src/modules/notifications/socket.server.ts"
+  },
+  {
+    "id": "JOB-0004",
+    "name": "notification:connected",
+    "type": "Socket.IO Event",
+    "room": "socket",
+    "file": "apps/api/src/modules/notifications/socket.server.ts"
+  }
+]

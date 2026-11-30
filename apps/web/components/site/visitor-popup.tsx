@@ -101,9 +101,9 @@ export function VisitorPopup() {
                 <option value="BUSINESS">{t('type.business')}</option>
               </ClaySelect>
             </ClayField>
-            <label className="flex items-start gap-3 text-sm text-muted-foreground">
-              <input type="checkbox" required className="mt-1 h-4 w-4 accent-[var(--primary)]" />
-              {t('form.consent')}
+            <label className="flex items-center justify-center gap-3 text-sm text-muted-foreground text-center">
+              <input type="checkbox" required className="h-4 w-4 accent-[var(--primary)] shrink-0" />
+              <span>{t('form.consent')}</span>
             </label>
             <ClayButton type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? 'Submitting...' : t('form.send')}

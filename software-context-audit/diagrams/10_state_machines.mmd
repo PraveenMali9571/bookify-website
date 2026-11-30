@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> PENDING_REVIEW : Booking submitted
+  PENDING_REVIEW --> APPROVED : Admin approves
+  PENDING_REVIEW --> REJECTED : Admin rejects
+  PENDING_REVIEW --> CANCELLED : Admin cancels
+  APPROVED --> PROCESSING : Pickup in progress
+  PROCESSING --> DISPATCHED : Handed to carrier
+  DISPATCHED --> IN_TRANSIT : In transit
+  IN_TRANSIT --> OUT_FOR_DELIVERY : Out for delivery
+  OUT_FOR_DELIVERY --> DELIVERED : Delivered
+  DELIVERED --> [*]
+  REJECTED --> [*]
+  CANCELLED --> [*]

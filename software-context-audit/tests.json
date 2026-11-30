@@ -1,0 +1,66 @@
+[
+  {
+    "id": "TEST-0001",
+    "file": "apps/api/tests/customer-auth-jwt.test.ts",
+    "type": "unit_mocked",
+    "executed": true,
+    "passed": 8,
+    "failed": 0
+  },
+  {
+    "id": "TEST-0002",
+    "file": "apps/api/tests/customer-booking-enhancement.test.ts",
+    "type": "unit_mocked",
+    "executed": true,
+    "passed": 4,
+    "failed": 0
+  },
+  {
+    "id": "TEST-0003",
+    "file": "apps/api/tests/customer-storage-sync.test.ts",
+    "type": "unit_mocked",
+    "executed": true,
+    "passed": 2,
+    "failed": 1,
+    "failureNote": "Line 217 expected FAILED but got PENDING when GOOGLE_SPREADSHEET_ID is unset"
+  },
+  {
+    "id": "TEST-0004",
+    "file": "apps/api/tests/notification-socket.test.ts",
+    "type": "unit_integration_socket",
+    "executed": true,
+    "passed": 1,
+    "failed": 0
+  },
+  {
+    "id": "TEST-0005",
+    "file": "apps/web/lib/india-post-retail-tariffs.test.ts",
+    "type": "unit",
+    "executed": true,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "id": "TEST-0006",
+    "file": "scripts/test-scale-carousel.mjs",
+    "type": "unit_script",
+    "executed": true,
+    "passed": 1,
+    "failed": 0
+  },
+  {
+    "id": "TEST-0007",
+    "file": "scripts/test_stack_autoplay.ts",
+    "type": "unit_script",
+    "executed": true,
+    "passed": 29,
+    "failed": 0
+  },
+  {
+    "id": "TEST-0008",
+    "file": "apps/api/src/test_e2e_integration.ts",
+    "type": "e2e_mongodb",
+    "executed": false,
+    "note": "Not executed; connects to live Unix socket MongoDB and deletes collections"
+  }
+]

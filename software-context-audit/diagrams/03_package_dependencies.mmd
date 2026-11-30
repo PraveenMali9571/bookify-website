@@ -1,0 +1,8 @@
+flowchart LR
+  Web["@bookify/web (apps/web)"] --> SharedTypes["@bookify/shared-types (packages/shared-types)"]
+  Web --> Translations["@bookify/translations (packages/translations)"]
+  Web --> Validation["@bookify/validation (packages/validation)"]
+  API["@bookify/api (apps/api)"] --> SharedTypes
+  API --> Translations
+  API --> Validation
+  Validation --> SharedTypes

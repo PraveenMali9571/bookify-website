@@ -1,0 +1,10 @@
+flowchart LR
+  Visitor["Public Visitor / Customer (Browser)"] --> Web["Next.js 15 App (@bookify/web :3000)"]
+  Admin["Admin / Staff (Browser)"] --> Web
+  Web -->|"REST /api/v1/* (fetch)"| API["Express.js REST API (@bookify/api :5000)"]
+  Web -->|"Socket.IO (Admin JWT)"| API
+  Web -->|"POST /api/send-whatsapp"| WhatsAppAPI["Meta WhatsApp Cloud API (Optional)"]
+  Web -->|"wa.me / tel:"| Coordinator["Udaipur Coordinators (WhatsApp / Phone)"]
+  API -->|"Mongoose ODM"| MongoDB[("MongoDB / Atlas")]
+  API -->|"googleapis v4 (Async Outbox)"| Sheets["Google Sheets API"]
+  API -.->|"Disabled by feature flag"| Carriers["India Post / Railway Adapters"]

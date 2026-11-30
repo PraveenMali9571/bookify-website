@@ -151,7 +151,7 @@ export default function DesignSystemPage() {
               key={c.hex}
               type="button"
               onClick={() => copy(c.hex)}
-              className="clay group overflow-hidden rounded-3xl p-2 text-left transition-transform hover:-translate-y-1 cursor-pointer"
+              className="clay group overflow-hidden rounded-3xl p-2 text-center transition-transform hover:-translate-y-1 cursor-pointer"
             >
               <div
                 className={`flex h-36 items-end justify-between rounded-[1.25rem] p-4 ${c.cls}`}
@@ -165,9 +165,9 @@ export default function DesignSystemPage() {
                   <Copy className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
                 )}
               </div>
-              <div className="p-3">
-                <p className="font-display text-lg font-semibold">{c.name}</p>
-                <p className="text-xs text-muted-foreground">{c.use}</p>
+              <div className="p-3 text-center">
+                <p className="font-display text-lg font-semibold text-center">{c.name}</p>
+                <p className="text-xs text-muted-foreground text-center">{c.use}</p>
                 <p className="mt-1 font-mono text-[11px] text-primary">{c.token}</p>
               </div>
             </button>

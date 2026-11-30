@@ -25,3 +25,24 @@ yarn-error.log*
 .vscode/
 .idea/
 
+# Tests
+tests/
+__tests__/
+test_*
+test-*
+*.test.*
+*.spec.*
+
+
+
+apps/api/.env
+uploads/
+apps/api/uploads/
+*.tsbuildinfo
+*.zip
+
+apps/api/.env
+uploads/
+apps/api/uploads/
+*.tsbuildinfo
+*.zip

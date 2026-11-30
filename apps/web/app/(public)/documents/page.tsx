@@ -1,21 +1,26 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import type { Metadata } from 'next';
 import { ClaySectionHeader } from '../../../components/ui/ClaySectionHeader';
 import { ClayCard } from '../../../components/ui/ClayCard';
 import { ClayBadge } from '../../../components/ui/ClayBadge';
 import { fetchPublicDocuments } from '../../../lib/api';
 
-export default function DocumentsPublicPage() {
-  const [documents, setDocuments] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+export const revalidate = 60;
 
-  useEffect(() => {
-    fetchPublicDocuments()
-      .then((res) => setDocuments(res?.data || []))
-      .catch((err) => console.warn('Could not load public documents:', err))
-      .finally(() => setLoading(false));
-  }, []);
+export const metadata: Metadata = {
+  title: 'Business Credentials & Compliance Certificates | Bookify',
+  description:
+    'Verified enterprise registrations, GST, and Udyam trade credentials for Bookify logistics operations in Udaipur, Rajasthan.',
+};
+
+export default async function DocumentsPublicPage() {
+  let documents: any[] = [];
+  try {
+    const res = await fetchPublicDocuments();
+    documents = res?.data || [];
+  } catch (err) {
+    console.warn('[DocumentsPage] Could not fetch public documents on server:', err);
+  }
 
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-10">
@@ -29,24 +34,20 @@ export default function DocumentsPublicPage() {
         🛡️ <strong>Verification Guarantee:</strong> Only officially verified and public compliance certificates (GST, Udyam, Trade Licenses) are displayed on this page. Sensitive operational agreements remain confidential.
       </div>
 
-      {loading ? (
-        <div className="text-center py-12 text-stone-500 font-semibold">
-          Loading verified credentials...
-        </div>
-      ) : documents.length === 0 ? (
+      {documents.length === 0 ? (
         <div className="text-center py-12 space-y-3">
           <p className="text-stone-600 font-medium">
             Business registration certificates are currently undergoing scheduled compliance indexing.
           </p>
-          <div className="p-6 rounded-2xl bg-white border border-amber-200 max-w-md mx-auto shadow-sm text-left text-xs space-y-2">
-            <p><strong>Business Name:</strong> Bookify Logistics</p>
-            <p><strong>Operational Hub:</strong> Udaipur, Rajasthan, India</p>
-            <p><strong>Compliance Status:</strong> Registered Enterprise (Udyam & GST Verified)</p>
+          <div className="p-6 rounded-2xl bg-white border border-amber-200 max-w-md mx-auto shadow-sm text-center text-xs space-y-2">
+            <p className="text-center"><strong>Business Name:</strong> Bookify Logistics</p>
+            <p className="text-center"><strong>Operational Hub:</strong> Udaipur, Rajasthan, India</p>
+            <p className="text-center"><strong>Compliance Status:</strong> Registered Enterprise (Udyam & GST Verified)</p>
           </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          {documents.map((doc) => (
+          {documents.map((doc: any) => (
             <ClayCard key={doc._id} variant="raised" className="space-y-3 p-6">
               <div className="flex items-center justify-between">
                 <span className="text-2xl">📜</span>
@@ -65,4 +66,3 @@ export default function DocumentsPublicPage() {
     </div>
   );
 }
-

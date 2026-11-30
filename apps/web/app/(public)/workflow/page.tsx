@@ -351,7 +351,7 @@ export default function WorkflowPage() {
 
       <div key={flow.id} className="mt-10 grid gap-8 lg:grid-cols-[1fr_380px] animate-rise">
         <div>
-          <p className="mb-5 text-center text-muted-foreground lg:text-left">{flow.summary}</p>
+          <p className="mb-5 text-center text-muted-foreground mx-auto">{flow.summary}</p>
           <div className="mx-auto max-w-xl space-y-2">
             {flow.nodes.map((n, i) => (
               <div key={n.title}>

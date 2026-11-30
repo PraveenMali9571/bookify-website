@@ -80,9 +80,40 @@ export interface IParcelDetails {
   termsAccepted: boolean;
 }
 
+export interface IShipmentBilling {
+  paymentMode: 'PREPAID' | 'COD';
+  codAmount?: number;
+  invoiceNumber?: string;
+  ewayBillNumber?: string;
+  boxesCount?: number;
+  declaredValue: number;
+}
+
+export type HandlingInstruction = 'FRAGILE' | 'KEEP_DRY' | 'THIS_SIDE_UP' | 'DO_NOT_BEND';
+
+export interface ICustomField {
+  key: string;
+  label: string;
+  fieldType: 'TEXT' | 'NUMBER' | 'DATE';
+  value: string;
+}
+
+export interface IBusinessBranding {
+  businessName?: string;
+  businessLogoUrl?: string;
+}
+
 export interface IBooking {
   _id?: string;
-  bookingId: string; // BKF-YYYYMMDD-XXXXXX
+  bookingId: string; // Unified CUSTOMER_CODE-DDMMYY-SERIAL (or legacy BKF-YYYYMMDD-XXXXXX)
+  bookingIdFormatVersion?: 'LEGACY_BKF' | 'UNIFIED_V1';
+  customerId?: string; // Reference to Customer _id
+  customerCustomId?: string; // e.g. BK-CUS-000001
+  customerCode?: string; // Permanent customer code snapshot (e.g. CHETAN, CHETAN-A1)
+  dailySerial?: number; // Sequential serial number for the day (e.g. 1, 2, 3)
+  dateKey?: string; // IST Date key (YYYY-MM-DD in Asia/Kolkata)
+  idempotencyKey?: string;
+  senderBusiness?: IBusinessBranding;
   customer: {
     name: string;
     mobile: string;
@@ -95,6 +126,9 @@ export interface IBooking {
   };
   receiverAddress: IAddress;
   parcel: IParcelDetails;
+  shipmentBilling?: IShipmentBilling;
+  handlingInstructions?: HandlingInstruction[];
+  customFields?: ICustomField[];
   status: BookingStatus;
   statusHistory: Array<{
     status: BookingStatus;
@@ -107,6 +141,13 @@ export interface IBooking {
   internalNotes?: string;
   estimatedPriceInr?: number;
   finalPriceInr?: number;
+  pickup?: IBookingPickup;
+  payment?: IBookingPayment;
+  pdfStatus?: 'PENDING' | 'READY' | 'FAILED';
+  pdfUrl?: string;
+  pdfError?: string;
+  pdfGeneratedAt?: Date;
+  pdfLayoutVersion?: number;
   syncedToGoogleSheets: boolean;
   sheetsSyncedAt?: Date;
   createdAt?: Date;
@@ -307,4 +348,195 @@ export interface IAuditLog {
   userAgent?: string;
   timestamp: Date;
 }
+
+// ------------------------------------------
+// CUSTOMER PORTAL MODULE
+// ------------------------------------------
+
+export type CustomerAccountStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+
+export interface ICustomerAddress {
+  addressLine1: string;
+  addressLine2?: string;
+  landmark?: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
+export interface ICustomer {
+  _id?: string;
+  customerId?: string; // e.g. "BK-CUS-000001"
+  customerCode?: string; // Permanent human-readable code e.g. "CHETAN", "CHETAN-A1"
+  normalizedFirstName?: string; // Normalized first name group e.g. "CHETAN"
+  loginId?: string; // Human-readable login alias e.g. "CHETAN-000001"
+  identityVersion?: number;
+  fullName: string;
+  mobile: string;
+  email?: string;
+  dob?: Date;
+  businessName?: string;
+  businessLogoUrl?: string;
+  registeredAddress: ICustomerAddress;
+  status: CustomerAccountStatus;
+  passwordHash?: string;
+  tokenVersion?: number;
+  approvedBy?: string;
+  approvedAt?: Date;
+  rejectionReason?: string;
+  suspendedAt?: Date;
+  suspensionReason?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface IDailyCounter {
+  _id?: string;
+  scope: string; // "CUSTOMER_DAILY_REGISTER" | "GLOBAL_CUSTOMER_ID"
+  dateKey: string; // "YYYY-MM-DD" in Asia/Kolkata or "ALL_TIME"
+  ownerKey: string; // "CUSTOMER:<customerId>" or "GLOBAL"
+  seq: number;
+  updatedAt?: Date;
+}
+
+export type NotificationType =
+  | 'NEW_REGISTRATION'
+  | 'ACCOUNT_APPROVED'
+  | 'ACCOUNT_REJECTED'
+  | 'ACCOUNT_SUSPENDED'
+  | 'BOOKING_CREATED'
+  | 'PAYMENT_RECEIVED';
+
+export interface INotification {
+  _id?: string;
+  recipientRole: 'ADMIN' | 'CUSTOMER';
+  recipientId?: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  relatedEntity: 'Customer' | 'Booking';
+  relatedId: string;
+  eventKey?: string;
+  metadata?: Record<string, any>;
+  isRead: boolean;
+  createdAt?: Date;
+}
+
+// ------------------------------------------
+// ADMIN CUSTOMER-CENTRIC BOOKING MODULE
+// ------------------------------------------
+
+export type PickupStatus = 'PENDING' | 'COMPLETED';
+export type PickupDisplayStatus = PickupStatus | 'UNKNOWN';
+export type PaymentStatus = 'PENDING' | 'COMPLETED';
+export type PaymentDisplayStatus = PaymentStatus | 'UNKNOWN';
+export type PaymentRecordMode = 'CASH' | 'UPI' | 'BANK_TRANSFER' | 'COD' | 'PREPAID' | 'OTHER';
+
+export interface IBookingPickup {
+  status: PickupStatus;
+  completedAt?: Date | string;
+  recordedBy?: string;
+  recordedAt?: Date | string;
+  notes?: string;
+  correctionReason?: string;
+}
+
+export interface IBookingPayment {
+  status: PaymentStatus;
+  amountInr?: number;
+  completedAt?: Date | string;
+  reference?: string;
+  mode?: PaymentRecordMode;
+  recordedBy?: string;
+  recordedAt?: Date | string;
+  notes?: string;
+  correctionReason?: string;
+}
+
+export interface ICustomFieldDefinition {
+  _id?: string;
+  key: string;
+  label: string;
+  fieldType: 'TEXT' | 'NUMBER' | 'DATE';
+  required: boolean;
+  sortOrder: number;
+  isActive: boolean;
+  showInExport: boolean;
+  exportHeader?: string;
+  createdBy?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+}
+
+export type CustomerPriorityGroup = 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
+
+export interface IAdminCustomerBookingSummary {
+  _id: string;
+  customerId?: string;
+  customerCode?: string;
+  loginId?: string;
+  fullName: string;
+  mobile: string;
+  status: CustomerAccountStatus;
+  createdAt: string;
+  priorityGroup: CustomerPriorityGroup;
+  todayBookingsCount: number;
+  todayParcelsCount: number;
+  pendingPickupCount: number;
+  unknownPickupCount: number;
+  pendingPaymentCount: number;
+  unknownPaymentCount: number;
+  knownOutstandingAmountInr: number;
+  missingChargeCount: number;
+  totalBookingsCount: number;
+  totalParcelsCount: number;
+  latestBookingAt?: string | null;
+  earliestPendingPickupDate?: string | null;
+}
+
+export interface IAdminCalendarDaySummary {
+  dateKey: string;
+  bookingCount: number;
+  parcelCount: number;
+  pendingPickupCount: number;
+  completedPickupCount: number;
+  unknownPickupCount: number;
+  pendingPaymentCount: number;
+  paidCount: number;
+  unknownPaymentCount: number;
+  knownTotalChargeInr: number;
+  knownPaidAmountInr: number;
+  knownOutstandingAmountInr: number;
+  missingChargeCount: number;
+}
+
+export interface IAdminDailyKpiSummary {
+  totalBookings: number;
+  totalParcels: number;
+  knownTotalChargesInr: number;
+  recordedAmountReceivedInr: number;
+  knownOutstandingAmountInr: number;
+  pendingPickups: number;
+  completedPickups: number;
+  unknownPickups: number;
+  paidBookings: number;
+  pendingPaymentBookings: number;
+  unknownPaymentBookings: number;
+  missingChargeRecords: number;
+  cancelledOrRejectedCount: number;
+}
+
+export interface IAdminBookingUpdatedEvent {
+  eventId: string;
+  action: 'CREATED' | 'STATUS_UPDATED' | 'DETAILS_UPDATED' | 'PICKUP_UPDATED' | 'PAYMENT_UPDATED' | 'BULK_UPDATED';
+  bookingId: string;
+  customerId?: string;
+  dateKey?: string;
+  status?: BookingStatus;
+  pickupStatus?: PickupStatus;
+  paymentStatus?: PaymentStatus;
+  updatedAt: string;
+}
+
+
 

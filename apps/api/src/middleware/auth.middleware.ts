@@ -30,8 +30,18 @@ export const authenticateJwt = (req: Request, res: Response, next: NextFunction)
 
   const token = authHeader.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, ENV.JWT_SECRET) as AuthenticatedUser;
-    req.user = decoded;
+    const decoded = jwt.verify(token, ENV.JWT_SECRET) as any;
+
+    // Strict partition: Customer tokens cannot be used for administrative operations
+    if (decoded.type === 'CUSTOMER_AUTH') {
+      res.status(403).json({
+        success: false,
+        error: 'Access Denied: Customer credentials cannot be used for administrative operations.',
+      });
+      return;
+    }
+
+    req.user = decoded as AuthenticatedUser;
     next();
   } catch (err) {
     res.status(401).json({

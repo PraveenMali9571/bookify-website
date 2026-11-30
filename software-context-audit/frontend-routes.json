@@ -1,0 +1,281 @@
+[
+  {
+    "id": "PAGE-0001",
+    "route": "/",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0002",
+    "route": "/about",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/about/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0003",
+    "route": "/services",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/services/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0004",
+    "route": "/booking",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/booking/page.tsx",
+    "renderMode": "SSR_REDIRECT",
+    "status": "REDIRECTS_TO_HOME_CONNECT"
+  },
+  {
+    "id": "PAGE-0005",
+    "route": "/business-shipping",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/business-shipping/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0006",
+    "route": "/contact",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/contact/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0007",
+    "route": "/documents",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/documents/page.tsx",
+    "renderMode": "SSR_ISR_60",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0008",
+    "route": "/rate-chart",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/rate-chart/page.tsx",
+    "renderMode": "SSR_WITH_CLIENT",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0009",
+    "route": "/blogs",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/blogs/page.tsx",
+    "renderMode": "SSR_ISR_60",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0010",
+    "route": "/blogs/[slug]",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/blogs/[slug]/page.tsx",
+    "renderMode": "SSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0011",
+    "route": "/workflow",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/workflow/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0012",
+    "route": "/design-system",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/design-system/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0013",
+    "route": "/privacy-policy",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/privacy-policy/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0014",
+    "route": "/terms",
+    "group": "(public)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(public)/terms/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0015",
+    "route": "/customer/login",
+    "group": "(customer)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(customer)/customer/login/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0016",
+    "route": "/customer/register",
+    "group": "(customer)",
+    "access": "PUBLIC",
+    "file": "apps/web/app/(customer)/customer/register/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0017",
+    "route": "/customer/setup-password",
+    "group": "(customer)",
+    "access": "PUBLIC_TOKEN",
+    "file": "apps/web/app/(customer)/customer/setup-password/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0018",
+    "route": "/customer/dashboard",
+    "group": "(customer)",
+    "access": "CUSTOMER_PROTECTED",
+    "file": "apps/web/app/(customer)/customer/dashboard/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0019",
+    "route": "/customer/book",
+    "group": "(customer)",
+    "access": "CUSTOMER_PROTECTED",
+    "file": "apps/web/app/(customer)/customer/book/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0020",
+    "route": "/customer/bookings",
+    "group": "(customer)",
+    "access": "CUSTOMER_PROTECTED",
+    "file": "apps/web/app/(customer)/customer/bookings/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0021",
+    "route": "/customer/shipment/[id]",
+    "group": "(customer)",
+    "access": "CUSTOMER_PROTECTED",
+    "file": "apps/web/app/(customer)/customer/shipment/[id]/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0022",
+    "route": "/customer/shipment/print-all",
+    "group": "(customer)",
+    "access": "CUSTOMER_PROTECTED",
+    "file": "apps/web/app/(customer)/customer/shipment/print-all/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0023",
+    "route": "/admin/login",
+    "group": "admin",
+    "access": "PUBLIC",
+    "file": "apps/web/app/admin/login/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0024",
+    "route": "/admin",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0025",
+    "route": "/admin/customers",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/customers/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0026",
+    "route": "/admin/bookings",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/bookings/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0027",
+    "route": "/admin/leads",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/leads/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0028",
+    "route": "/admin/pricing/rate-chart",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/pricing/rate-chart/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0029",
+    "route": "/admin/pricing/calculator",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/pricing/calculator/page.tsx",
+    "renderMode": "CSR",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "PAGE-0030",
+    "route": "/admin/audit-logs",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "apps/web/app/admin/audit-logs/page.tsx",
+    "renderMode": "CSR",
+    "status": "MOCK_DATA_BASED"
+  },
+  {
+    "id": "PAGE-0031",
+    "route": "/admin/documents",
+    "group": "admin",
+    "access": "ADMIN_PROTECTED",
+    "file": "MISSING",
+    "renderMode": "NONE",
+    "status": "BROKEN_LINK_404"
+  }
+]

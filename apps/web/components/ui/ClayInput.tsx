@@ -16,7 +16,7 @@ export const ClayInput: React.FC<ClayInputProps> = ({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-xs font-semibold text-bookify-brown mb-1.5 uppercase tracking-wider">
+        <label className="block text-xs font-semibold text-bookify-brown mb-1.5 uppercase tracking-wider text-center">
           {label}
         </label>
       )}
@@ -26,8 +26,8 @@ export const ClayInput: React.FC<ClayInputProps> = ({
         } shadow-clay-inset text-bookify-brown text-sm placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-bookify-maroon transition-all ${className}`}
         {...props}
       />
-      {error && <p className="mt-1 text-xs text-red-600 font-medium">{error}</p>}
-      {helperText && !error && <p className="mt-1 text-xs text-stone-500">{helperText}</p>}
+      {error && <p className="mt-1 text-xs text-red-600 font-medium text-center">{error}</p>}
+      {helperText && !error && <p className="mt-1 text-xs text-stone-500 text-center">{helperText}</p>}
     </div>
   );
 };

@@ -390,19 +390,19 @@ export const BookingForm: React.FC = () => {
 
         {/* Declaration & Terms */}
         <div className="pt-4 border-t border-amber-200">
-          <label className="flex items-start space-x-3 text-xs text-stone-700 cursor-pointer">
+          <label className="flex items-center justify-center space-x-3 text-xs text-stone-700 cursor-pointer text-center">
             <input
               type="checkbox"
               required
               checked={termsAccepted}
               onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="mt-0.5 rounded text-bookify-maroon focus:ring-bookify-maroon"
+              className="rounded text-bookify-maroon focus:ring-bookify-maroon shrink-0"
             />
             <span>{t.booking.termsConsent}</span>
           </label>
         </div>
 
-        <div className="pt-4 flex justify-end">
+        <div className="pt-4 flex justify-center">
           <ClayButton
             type="submit"
             variant="primary"

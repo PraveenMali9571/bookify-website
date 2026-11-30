@@ -1,0 +1,738 @@
+[
+  {
+    "id": "API-0001",
+    "method": "GET",
+    "path": "/health",
+    "app": "@bookify/api",
+    "module": "core",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/app.ts",
+    "handler": "inline",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0002",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "app": "@bookify/api",
+    "module": "auth",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/auth/auth.routes.ts",
+    "handler": "authController.login",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0003",
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "app": "@bookify/api",
+    "module": "auth",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "ALL_STAFF"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/auth/auth.routes.ts",
+    "handler": "authController.me",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0004",
+    "method": "POST",
+    "path": "/api/v1/bookings",
+    "app": "@bookify/api",
+    "module": "bookings",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/bookings/booking.routes.ts",
+    "handler": "bookingController.createBooking",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0005",
+    "method": "GET",
+    "path": "/api/v1/bookings",
+    "app": "@bookify/api",
+    "module": "bookings",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [
+      "bookings.view"
+    ],
+    "file": "apps/api/src/modules/bookings/booking.routes.ts",
+    "handler": "bookingController.getBookings",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0006",
+    "method": "GET",
+    "path": "/api/v1/bookings/:id",
+    "app": "@bookify/api",
+    "module": "bookings",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [
+      "bookings.view"
+    ],
+    "file": "apps/api/src/modules/bookings/booking.routes.ts",
+    "handler": "bookingController.getBookingById",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0007",
+    "method": "PATCH",
+    "path": "/api/v1/bookings/:id/status",
+    "app": "@bookify/api",
+    "module": "bookings",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [
+      "bookings.manage"
+    ],
+    "file": "apps/api/src/modules/bookings/booking.routes.ts",
+    "handler": "bookingController.updateBookingStatus",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0008",
+    "method": "GET",
+    "path": "/api/v1/pricing/rates",
+    "app": "@bookify/api",
+    "module": "pricing",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "PRICING_OFFICER"
+    ],
+    "permissions": [
+      "pricing.view"
+    ],
+    "file": "apps/api/src/modules/pricing/pricing.routes.ts",
+    "handler": "pricingController.getAllRates",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0009",
+    "method": "POST",
+    "path": "/api/v1/pricing/rates",
+    "app": "@bookify/api",
+    "module": "pricing",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "PRICING_OFFICER"
+    ],
+    "permissions": [
+      "pricing.create"
+    ],
+    "file": "apps/api/src/modules/pricing/pricing.routes.ts",
+    "handler": "pricingController.createRate",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0010",
+    "method": "PATCH",
+    "path": "/api/v1/pricing/rates/:id",
+    "app": "@bookify/api",
+    "module": "pricing",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "PRICING_OFFICER"
+    ],
+    "permissions": [
+      "pricing.update"
+    ],
+    "file": "apps/api/src/modules/pricing/pricing.routes.ts",
+    "handler": "pricingController.updateRate",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0011",
+    "method": "POST",
+    "path": "/api/v1/pricing/calculate",
+    "app": "@bookify/api",
+    "module": "pricing",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "PRICING_OFFICER"
+    ],
+    "permissions": [
+      "pricing.calculate"
+    ],
+    "file": "apps/api/src/modules/pricing/pricing.routes.ts",
+    "handler": "pricingController.calculatePrice",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0012",
+    "method": "POST",
+    "path": "/api/v1/leads/connect",
+    "app": "@bookify/api",
+    "module": "leads",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/leads/lead.routes.ts",
+    "handler": "leadController.createConnectLead",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0013",
+    "method": "POST",
+    "path": "/api/v1/leads/visitor",
+    "app": "@bookify/api",
+    "module": "leads",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/leads/lead.routes.ts",
+    "handler": "leadController.createVisitorPopupLead",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0014",
+    "method": "GET",
+    "path": "/api/v1/leads",
+    "app": "@bookify/api",
+    "module": "leads",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [
+      "leads.view"
+    ],
+    "file": "apps/api/src/modules/leads/lead.routes.ts",
+    "handler": "leadController.getAllLeads",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0015",
+    "method": "GET",
+    "path": "/api/v1/documents/public",
+    "app": "@bookify/api",
+    "module": "documents",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/documents/document.routes.ts",
+    "handler": "documentController.getPublicDocuments",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0016",
+    "method": "GET",
+    "path": "/api/v1/documents",
+    "app": "@bookify/api",
+    "module": "documents",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [
+      "documents.view"
+    ],
+    "file": "apps/api/src/modules/documents/document.routes.ts",
+    "handler": "documentController.getAllDocuments",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0017",
+    "method": "POST",
+    "path": "/api/v1/documents",
+    "app": "@bookify/api",
+    "module": "documents",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN"
+    ],
+    "permissions": [
+      "documents.manage"
+    ],
+    "file": "apps/api/src/modules/documents/document.routes.ts",
+    "handler": "documentController.createDocument",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0018",
+    "method": "PATCH",
+    "path": "/api/v1/documents/:id/verification",
+    "app": "@bookify/api",
+    "module": "documents",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN"
+    ],
+    "permissions": [
+      "documents.manage"
+    ],
+    "file": "apps/api/src/modules/documents/document.routes.ts",
+    "handler": "documentController.updateVerification",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0019",
+    "method": "GET",
+    "path": "/api/v1/blogs",
+    "app": "@bookify/api",
+    "module": "blogs",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/blogs/blog.routes.ts",
+    "handler": "blogController.getPublishedBlogs",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0020",
+    "method": "GET",
+    "path": "/api/v1/blogs/:slug",
+    "app": "@bookify/api",
+    "module": "blogs",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/blogs/blog.routes.ts",
+    "handler": "blogController.getBlogBySlug",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0021",
+    "method": "GET",
+    "path": "/api/v1/blogs/admin/all",
+    "app": "@bookify/api",
+    "module": "blogs",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [
+      "blogs.manage"
+    ],
+    "file": "apps/api/src/modules/blogs/blog.routes.ts",
+    "handler": "blogController.getAllBlogs",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0022",
+    "method": "POST",
+    "path": "/api/v1/blogs",
+    "app": "@bookify/api",
+    "module": "blogs",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [
+      "blogs.manage"
+    ],
+    "file": "apps/api/src/modules/blogs/blog.routes.ts",
+    "handler": "blogController.createBlog",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0023",
+    "method": "GET",
+    "path": "/api/v1/sheets/jobs",
+    "app": "@bookify/api",
+    "module": "sheets",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [
+      "sheets.sync"
+    ],
+    "file": "apps/api/src/modules/sheets/sheets.routes.ts",
+    "handler": "sheetsController.getSyncJobs",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0024",
+    "method": "POST",
+    "path": "/api/v1/sheets/jobs/:id/retry",
+    "app": "@bookify/api",
+    "module": "sheets",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [
+      "sheets.sync"
+    ],
+    "file": "apps/api/src/modules/sheets/sheets.routes.ts",
+    "handler": "sheetsController.retryJob",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0025",
+    "method": "POST",
+    "path": "/api/v1/customers/register",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.register",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0026",
+    "method": "GET",
+    "path": "/api/v1/customers/verify-token",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.verifySetupToken",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0027",
+    "method": "POST",
+    "path": "/api/v1/customers/setup-password",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.setupPassword",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0028",
+    "method": "POST",
+    "path": "/api/v1/customers/login",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.login",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0029",
+    "method": "POST",
+    "path": "/api/v1/customers/refresh",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "PUBLIC_COOKIE_CSRF",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.refreshToken",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0030",
+    "method": "POST",
+    "path": "/api/v1/customers/logout",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "PUBLIC_COOKIE_CSRF",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.logout",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0031",
+    "method": "GET",
+    "path": "/api/v1/customers/me",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.me",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0032",
+    "method": "PATCH",
+    "path": "/api/v1/customers/address",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT_CSRF",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.updateAddress",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0033",
+    "method": "POST",
+    "path": "/api/v1/customers/bookings",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT_CSRF",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "bookingController.customerCreateBooking",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0034",
+    "method": "GET",
+    "path": "/api/v1/customers/bookings",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "bookingController.customerGetBookings",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0035",
+    "method": "GET",
+    "path": "/api/v1/customers/bookings/today",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "bookingController.customerGetTodayBookings",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0036",
+    "method": "GET",
+    "path": "/api/v1/customers/bookings/export/excel",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "bookingController.customerExportExcel",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0037",
+    "method": "GET",
+    "path": "/api/v1/customers/bookings/:id",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "CUSTOMER_JWT",
+    "roles": [
+      "CUSTOMER"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "bookingController.customerGetBookingById",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0038",
+    "method": "GET",
+    "path": "/api/v1/customers/admin",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.adminGetCustomers",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0039",
+    "method": "GET",
+    "path": "/api/v1/customers/admin/:id",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.adminGetCustomerById",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0040",
+    "method": "PATCH",
+    "path": "/api/v1/customers/admin/:id/approve",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.adminApproveCustomer",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0041",
+    "method": "PATCH",
+    "path": "/api/v1/customers/admin/:id/reject",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.adminRejectCustomer",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0042",
+    "method": "PATCH",
+    "path": "/api/v1/customers/admin/:id/suspend",
+    "app": "@bookify/api",
+    "module": "customers",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/customers/customer.routes.ts",
+    "handler": "customerController.adminSuspendCustomer",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0043",
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "app": "@bookify/api",
+    "module": "notifications",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS",
+      "PRICING_OFFICER",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/notifications/notification.routes.ts",
+    "handler": "inline",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0044",
+    "method": "GET",
+    "path": "/api/v1/notifications/unread-count",
+    "app": "@bookify/api",
+    "module": "notifications",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS",
+      "PRICING_OFFICER",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/notifications/notification.routes.ts",
+    "handler": "inline",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0045",
+    "method": "PATCH",
+    "path": "/api/v1/notifications/mark-all-read",
+    "app": "@bookify/api",
+    "module": "notifications",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS",
+      "PRICING_OFFICER",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/notifications/notification.routes.ts",
+    "handler": "inline",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0046",
+    "method": "PATCH",
+    "path": "/api/v1/notifications/:id/read",
+    "app": "@bookify/api",
+    "module": "notifications",
+    "auth": "ADMIN_JWT",
+    "roles": [
+      "SUPER_ADMIN",
+      "OPERATIONS",
+      "PRICING_OFFICER",
+      "CONTENT_EDITOR"
+    ],
+    "permissions": [],
+    "file": "apps/api/src/modules/notifications/notification.routes.ts",
+    "handler": "inline",
+    "status": "IMPLEMENTED"
+  },
+  {
+    "id": "API-0047",
+    "method": "POST",
+    "path": "/api/send-whatsapp",
+    "app": "@bookify/web",
+    "module": "whatsapp",
+    "auth": "PUBLIC",
+    "roles": [],
+    "permissions": [],
+    "file": "apps/web/app/api/send-whatsapp/route.ts",
+    "handler": "POST",
+    "status": "PARTIAL"
+  }
+]

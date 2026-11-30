@@ -117,7 +117,7 @@ export class LeadController {
         sendSuccess(res, memoryLeads, 'Leads fetched from local dev store');
         return;
       }
-      const leads = await LeadModel.find().sort({ createdAt: -1 });
+      const leads = await LeadModel.find().sort({ createdAt: -1 }).lean();
       sendSuccess(res, leads, 'Leads fetched');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to fetch leads', 500);

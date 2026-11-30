@@ -76,8 +76,8 @@
       inset -3px -4px 8px rgba(90, 0, 23, 0.15);
 
     /* Fonts */
-    --font-display: "Fraunces", "Mukta", Georgia, serif;
-    --font-sans: "Plus Jakarta Sans", "Mukta", system-ui, sans-serif;
+    --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+    --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
   }
 
   * {
@@ -97,9 +97,26 @@
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+    text-align: center;
+  }
+
+  p {
+    text-align: center;
+  }
+
+  label {
+    text-align: center;
+  }
+
+  caption {
+    text-align: center;
+  }
+
+  input, textarea, select {
+    text-align: left;
   }
 
   :focus-visible {
@@ -178,10 +195,201 @@
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
+@keyframes drive-transit {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(16px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes parcel-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+.animate-drive {
+  animation: drive-transit 3.5s ease-in-out infinite;
+}
+
+.animate-parcel-bounce {
+  animation: parcel-bounce 2.2s ease-in-out infinite;
+}
+
+/* Embla Scale Carousel */
+.bookify-scale-carousel {
+  --slide-size: 82%;
+  --slide-spacing: 0.875rem;
+  position: relative;
+  width: 100%;
+}
+
+@media (min-width: 480px) {
+  .bookify-scale-carousel {
+    --slide-size: 75%;
+    --slide-spacing: 1.125rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .bookify-scale-carousel {
+    --slide-size: 60%;
+    --slide-spacing: 1.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .bookify-scale-carousel {
+    --slide-size: 52%;
+    --slide-spacing: 1.5rem;
+  }
+}
+
+.bookify-scale-viewport {
+  overflow: hidden;
+  width: 100%;
+  padding-top: 0.75rem;
+  padding-bottom: 1.75rem;
+}
+
+.bookify-scale-container {
+  display: flex;
+  touch-action: pan-y pinch-zoom;
+  margin-left: calc(var(--slide-spacing) * -1);
+  align-items: stretch;
+}
+
+.bookify-scale-slide {
+  transform: translate3d(0, 0, 0);
+  flex: 0 0 var(--slide-size);
+  min-width: 0;
+  padding-left: var(--slide-spacing);
+  display: flex;
+  flex-direction: column;
+}
+
+.bookify-scale-slide-inner {
+  height: 100%;
+  width: 100%;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+  display: flex;
+  flex-direction: column;
+}
+
+.bookify-scale-slide-inner > * {
+  height: 100%;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .bookify-scale-carousel-lg .bookify-scale-viewport {
+    overflow: visible;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .bookify-scale-carousel-lg .bookify-scale-container {
+    display: grid !important;
+    margin-left: 0 !important;
+    touch-action: auto !important;
+    transform: none !important;
+  }
+  .bookify-scale-carousel-lg .bookify-scale-slide {
+    flex: none !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+  }
+  .bookify-scale-carousel-lg .bookify-scale-slide-inner {
+    transform: none !important;
+    opacity: 1 !important;
+    z-index: auto !important;
+  }
+  .bookify-scale-carousel-lg .bookify-scale-controls {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .bookify-scale-carousel-md .bookify-scale-viewport {
+    overflow: visible;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .bookify-scale-carousel-md .bookify-scale-container {
+    display: grid !important;
+    margin-left: 0 !important;
+    touch-action: auto !important;
+    transform: none !important;
+  }
+  .bookify-scale-carousel-md .bookify-scale-slide {
+    flex: none !important;
+    width: 100% !important;
+    padding-left: 0 !important;
+  }
+  .bookify-scale-carousel-md .bookify-scale-slide-inner {
+    transform: none !important;
+    opacity: 1 !important;
+    z-index: auto !important;
+  }
+  .bookify-scale-carousel-md .bookify-scale-controls {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .bookify-scale-slide-inner {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+  }
+}
+
+/* Canonical Shipment Slip Vintage SVG Perimeter Frame */
+.shipment-vintage-border {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 16px;
+  border-image-source: url('/assets/Black-and-White-Vintage-Border-Stationery-Paper-A4-Document.svg');
+  border-image-slice: 165;
+  border-image-repeat: round;
+}
+
+@media (min-width: 640px) {
+  .shipment-vintage-border {
+    border-width: 24px;
+  }
+}
+
+.shipment-vintage-border-compact {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 14px;
+  border-image-source: url('/assets/Black-and-White-Vintage-Border-Stationery-Paper-A4-Document.svg');
+  border-image-slice: 165;
+  border-image-repeat: round;
+}
+
+@media print {
+  .shipment-vintage-border {
+    border-width: 20px;
+  }
+  .shipment-vintage-border-compact {
+    border-width: 14px;
   }
 }

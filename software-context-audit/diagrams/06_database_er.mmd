@@ -1,0 +1,10 @@
+erDiagram
+  CUSTOMER ||--o{ BOOKING : "places (customerId)"
+  USER ||--o{ PRICING_RULE : "creates (createdBy)"
+  CUSTOMER ||--o{ GOOGLE_SHEET_SYNC_JOB : "syncs (entityId)"
+  BOOKING ||--o{ GOOGLE_SHEET_SYNC_JOB : "syncs (entityId)"
+  LEAD ||--o{ GOOGLE_SHEET_SYNC_JOB : "syncs (entityId)"
+  CUSTOMER ||--o{ NOTIFICATION : "triggers (relatedId)"
+  BOOKING ||--o{ NOTIFICATION : "triggers (relatedId)"
+  DAILY_COUNTER ||--o{ CUSTOMER : "allocates BK-CUS-XXXXXX"
+  DAILY_COUNTER ||--o{ BOOKING : "allocates dailySerial per IST dateKey"

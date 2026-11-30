@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant Client as Browser / Client
+  participant Express as Express App (app.ts)
+  participant MW as Middleware (CORS/RateLimit/Auth/RBAC/CSRF/Zod)
+  participant Ctrl as Module Controller
+  participant Svc as Module Service
+  participant DB as MongoDB (Mongoose)
+
+  Client->>Express: HTTP Request (/api/v1/...)
+  Express->>MW: Helmet, CORS, CookieParser, JSON, Morgan
+  MW->>MW: RateLimiter / VerifyCsrfOrigin (if configured)
+  MW->>MW: authenticateJwt or authenticateCustomerJwt
+  MW->>MW: requirePermission / requireRole
+  MW->>MW: validateRequest(ZodSchema)
+  MW->>Ctrl: Forward validated Request
+  Ctrl->>Svc: Execute business logic
+  Svc->>DB: Read / Write Mongoose Model
+  DB-->>Svc: Document(s)
+  Svc-->>Ctrl: Result DTO
+  Ctrl-->>Client: sendSuccess / sendError JSON

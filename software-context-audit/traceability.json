@@ -1,0 +1,92 @@
+[
+  {
+    "featureId": "FEAT-0003",
+    "role": "PUBLIC",
+    "route": "/rate-chart",
+    "component": "RateChartClient",
+    "api": "NONE (client-side)",
+    "model": "NONE",
+    "rule": "RULE-0001,RULE-0002",
+    "test": "TEST-0005"
+  },
+  {
+    "featureId": "FEAT-0004",
+    "role": "PUBLIC",
+    "route": "/contact",
+    "component": "ContactPage",
+    "api": "API-0012",
+    "model": "MODEL-0006",
+    "rule": "RULE-0004",
+    "test": "NONE"
+  },
+  {
+    "featureId": "FEAT-0010",
+    "role": "CUSTOMER,ADMIN",
+    "route": "/customer/register,/admin/customers",
+    "component": "CustomerRegisterPage,AdminCustomersPage",
+    "api": "API-0025,API-0040",
+    "model": "MODEL-0002,MODEL-0004,MODEL-0010,MODEL-0011",
+    "rule": "RULE-0009,RULE-0011",
+    "test": "TEST-0001,TEST-0003"
+  },
+  {
+    "featureId": "FEAT-0011",
+    "role": "CUSTOMER",
+    "route": "/customer/setup-password,/customer/login",
+    "component": "CustomerSetupPasswordPage,CustomerLoginPage",
+    "api": "API-0026,API-0027,API-0028,API-0029,API-0030",
+    "model": "MODEL-0002",
+    "rule": "RULE-0009,RULE-0010",
+    "test": "TEST-0001"
+  },
+  {
+    "featureId": "FEAT-0012",
+    "role": "CUSTOMER",
+    "route": "/customer/book",
+    "component": "CustomerBookParcelPage",
+    "api": "API-0033",
+    "model": "MODEL-0003,MODEL-0004",
+    "rule": "RULE-0005,RULE-0006,RULE-0007,RULE-0008",
+    "test": "TEST-0002"
+  },
+  {
+    "featureId": "FEAT-0013",
+    "role": "CUSTOMER",
+    "route": "/customer/bookings",
+    "component": "CustomerDailyRegisterPage",
+    "api": "API-0035,API-0036",
+    "model": "MODEL-0003",
+    "rule": "RULE-0007",
+    "test": "NONE"
+  },
+  {
+    "featureId": "FEAT-0016",
+    "role": "SUPER_ADMIN,OPERATIONS",
+    "route": "/admin/bookings",
+    "component": "AdminBookingsPage",
+    "api": "API-0005,API-0007",
+    "model": "MODEL-0003,MODEL-0012",
+    "rule": "RULE-0010",
+    "test": "NONE"
+  },
+  {
+    "featureId": "FEAT-0017",
+    "role": "SUPER_ADMIN,PRICING_OFFICER",
+    "route": "/admin/pricing/rate-chart,/admin/pricing/calculator",
+    "component": "AdminRateChartPage,AdminPricingCalculatorPage",
+    "api": "API-0008,API-0009,API-0011",
+    "model": "MODEL-0005,MODEL-0012",
+    "rule": "RULE-0001,RULE-0002",
+    "test": "NONE"
+  },
+  {
+    "featureId": "FEAT-0018",
+    "role": "ALL_STAFF",
+    "route": "/admin/*",
+    "component": "AdminNotificationCenter",
+    "api": "API-0043..API-0046",
+    "model": "MODEL-0011",
+    "rule": "RULE-0010,RULE-0011",
+    "test": "TEST-0004"
+  }
+]

@@ -10,8 +10,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['var(--font-display)', 'Fraunces', 'Mukta', 'Georgia', 'serif'],
-        sans: ['var(--font-sans)', 'Plus Jakarta Sans', 'Mukta', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Fraunces', 'Noto Sans Devanagari', 'Georgia', 'serif'],
+        sans: ['var(--font-sans)', 'Plus Jakarta Sans', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
       },
       colors: {
         primary: {

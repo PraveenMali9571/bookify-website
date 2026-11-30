@@ -49,7 +49,7 @@ export class DocumentController {
       const docs = await BusinessDocumentModel.find({
         isPubliclyVisible: true,
         verificationStatus: 'VERIFIED',
-      }).select('-__v');
+      }).select('-__v').lean();
       sendSuccess(res, docs, 'Approved business credentials');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to fetch credentials', 500);
@@ -64,7 +64,7 @@ export class DocumentController {
         sendSuccess(res, memoryDocs, 'All business documents');
         return;
       }
-      const docs = await BusinessDocumentModel.find().sort({ createdAt: -1 });
+      const docs = await BusinessDocumentModel.find().sort({ createdAt: -1 }).lean();
       sendSuccess(res, docs, 'All business documents');
     } catch (err: any) {
       sendError(res, err.message || 'Failed to fetch documents', 500);

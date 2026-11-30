@@ -27,12 +27,12 @@ export default function AdminLeadsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-bookify-maroon font-serif">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center">
+        <div className="text-center sm:text-left">
+          <h1 className="text-2xl font-black text-bookify-maroon font-serif text-center sm:text-left">
             Customer Inquiries & Leads Pipeline
           </h1>
-          <p className="text-xs text-stone-600 mt-0.5">
+          <p className="text-xs text-stone-600 mt-0.5 text-center sm:text-left">
             Incoming leads from the Connect form, visitor popups, and business enquiries.
           </p>
         </div>

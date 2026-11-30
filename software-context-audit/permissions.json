@@ -1,0 +1,49 @@
+{
+  "roles": {
+    "SUPER_ADMIN": [
+      "pricing.view",
+      "pricing.calculate",
+      "pricing.create",
+      "pricing.update",
+      "pricing.publish",
+      "pricing.history.view",
+      "bookings.view",
+      "bookings.manage",
+      "leads.view",
+      "leads.manage",
+      "documents.view",
+      "documents.manage",
+      "blogs.manage",
+      "users.manage",
+      "sheets.sync",
+      "audit.view"
+    ],
+    "OPERATIONS": [
+      "bookings.view",
+      "bookings.manage",
+      "leads.view",
+      "leads.manage",
+      "documents.view",
+      "sheets.sync"
+    ],
+    "PRICING_OFFICER": [
+      "pricing.view",
+      "pricing.calculate",
+      "pricing.create",
+      "pricing.update",
+      "pricing.history.view"
+    ],
+    "CONTENT_EDITOR": [
+      "blogs.manage",
+      "documents.view"
+    ],
+    "CUSTOMER": [
+      "customer.profile.read",
+      "customer.address.update",
+      "customer.bookings.create",
+      "customer.bookings.read",
+      "customer.bookings.export"
+    ]
+  },
+  "source": "apps/api/src/modules/auth/auth.service.ts"
+}

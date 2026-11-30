@@ -1,0 +1,26 @@
+{
+  "auditTimestamp": "2026-11-26T18:53:00+05:30",
+  "totalDiscoveredFiles": 214,
+  "inScopeSourceAndConfigFiles": 186,
+  "inspectedFiles": 190,
+  "metadataOnlyFiles": 24,
+  "pendingFiles": 0,
+  "excludedDirectories": [
+    "node_modules",
+    ".git",
+    "apps/web/.next",
+    "dist",
+    ".turbo",
+    "software-context-audit"
+  ],
+  "coverageSummary": {
+    "filesPct": 100.0,
+    "endpointsDocumented": 47,
+    "frontendRoutesDocumented": 31,
+    "componentsDocumented": 29,
+    "databaseModelsDocumented": 12,
+    "featuresDocumented": 21,
+    "testsExecuted": 7,
+    "testsTotal": 8
+  }
+}

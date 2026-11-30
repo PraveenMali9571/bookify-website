@@ -1,0 +1,156 @@
+[
+  {
+    "id": "FEAT-0001",
+    "name": "Public Landing & Brand Showcase",
+    "module": "public-web",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0002",
+    "name": "Bilingual English/Hindi Localization",
+    "module": "i18n",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0003",
+    "name": "Public India Post Retail Rate Chart & Calculator",
+    "module": "public-tariffs",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_TEST"
+  },
+  {
+    "id": "FEAT-0004",
+    "name": "Connect With Us & Business Shipping Lead Capture",
+    "module": "leads",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0005",
+    "name": "Visitor Welcome Lead Popup",
+    "module": "leads",
+    "status": "PARTIAL",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "Missing contactConsent:true in payload causes backend Zod rejection"
+  },
+  {
+    "id": "FEAT-0006",
+    "name": "WhatsApp Shipment Inquiry Modal & Cloud API Route",
+    "module": "whatsapp",
+    "status": "PARTIAL",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "CRM forward to /leads/connect has field name mismatch"
+  },
+  {
+    "id": "FEAT-0007",
+    "name": "Public Booking Request Submission (Guest)",
+    "module": "bookings",
+    "status": "DISCONNECTED",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "/booking redirects to /#connect; BookingForm.tsx is unreferenced"
+  },
+  {
+    "id": "FEAT-0008",
+    "name": "Bilingual SEO Blog CMS (Public Read + Admin Create)",
+    "module": "blogs",
+    "status": "PARTIAL",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "No admin blog management UI page"
+  },
+  {
+    "id": "FEAT-0009",
+    "name": "Business Credentials & Registrations Display",
+    "module": "documents",
+    "status": "PARTIAL",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "Public /documents works; /admin/documents page missing (404)"
+  },
+  {
+    "id": "FEAT-0010",
+    "name": "Customer Self-Registration & Admin Approval Workflow",
+    "module": "customers",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_TEST"
+  },
+  {
+    "id": "FEAT-0011",
+    "name": "Customer Password Setup & JWT/Cookie Auth with Refresh Rotation",
+    "module": "customers",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_TEST"
+  },
+  {
+    "id": "FEAT-0012",
+    "name": "Customer Portal Parcel Booking with Daily Serial & Idempotency",
+    "module": "bookings",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_TEST"
+  },
+  {
+    "id": "FEAT-0013",
+    "name": "Customer Daily Register & OpenXML .xlsx Export",
+    "module": "bookings",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0014",
+    "name": "Printable Shipment Slip & Batch Print All Slips",
+    "module": "bookings",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0015",
+    "name": "Admin Staff Authentication & RBAC",
+    "module": "auth",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0016",
+    "name": "Admin Booking Status Management & Carrier Assignment",
+    "module": "bookings",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0017",
+    "name": "Admin-Only Pricing Rules & Volumetric Price Calculator",
+    "module": "pricing",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0018",
+    "name": "Real-Time Admin Notifications (Socket.IO + MongoDB)",
+    "module": "notifications",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_TEST"
+  },
+  {
+    "id": "FEAT-0019",
+    "name": "Asynchronous Google Sheets Outbox Sync & Retry Worker",
+    "module": "sheets",
+    "status": "IMPLEMENTED_CONNECTED",
+    "evidence": "VERIFIED_SOURCE"
+  },
+  {
+    "id": "FEAT-0020",
+    "name": "Admin Audit Logs Viewer",
+    "module": "audit",
+    "status": "MOCK_DATA_BASED",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "Backend writes AuditLogModel, but no GET endpoint exists; UI renders mock rows"
+  },
+  {
+    "id": "FEAT-0021",
+    "name": "Carrier Adapters (India Post, Railway, Private Courier)",
+    "module": "carriers",
+    "status": "BACKEND_ONLY",
+    "evidence": "VERIFIED_SOURCE",
+    "note": "Stubs gated by feature flags; no HTTP routes expose carrierService"
+  }
+]

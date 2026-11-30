@@ -165,13 +165,13 @@ export const ConnectForm: React.FC = () => {
         />
 
         <div className="pt-2 border-t border-amber-200">
-          <label className="flex items-start space-x-2 text-xs text-stone-600 cursor-pointer">
+          <label className="flex items-center justify-center space-x-2 text-xs text-stone-600 cursor-pointer text-center">
             <input
               type="checkbox"
               required
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 rounded text-bookify-maroon focus:ring-bookify-maroon"
+              className="rounded text-bookify-maroon focus:ring-bookify-maroon shrink-0"
             />
             <span>{t.connect.consent}</span>
           </label>

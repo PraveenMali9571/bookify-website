@@ -26,7 +26,7 @@ export function formatBookingId(date: Date = new Date(), suffix?: string) {
   return `BKF-${y}${m}${d}-${randomSuffix.padEnd(6, '0').slice(0, 6)}`;
 }
 
-export const CONTACT_NUMBERS = ['9571612594', '9166882968'] as const;
+export const CONTACT_NUMBERS = ['9571612594', '9166882968', '9079608692', '8233603092'] as const;
 
 export function whatsappLink(number: string, message = 'Hello Bookify, I need help with shipping.') {
   return `https://wa.me/91${number}?text=${encodeURIComponent(message)}`;

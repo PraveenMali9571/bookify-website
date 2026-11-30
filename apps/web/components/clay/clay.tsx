@@ -38,6 +38,15 @@ export function ClayCard({
   );
 }
 
+export { ScaleCarousel, type ScaleCarouselProps } from '../ui/ScaleCarousel';
+export {
+  ScrollStack,
+  ScrollStackItem,
+  type ScrollStackProps,
+  type ScrollStackItemProps,
+} from '../ui/ScrollStack';
+export { default as Stack, type StackRef, type StackProps } from '../ui/Stack';
+
 /* ClayButton */
 export interface ClayButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'gold' | 'soft' | 'outline' | 'ghost' | 'whatsapp';
@@ -137,14 +146,14 @@ export function ClayField({
 }) {
   return (
     <div className={cn('space-y-2', className)}>
-      <label htmlFor={htmlFor} className="block text-sm font-semibold text-foreground">
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-foreground text-center">
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-xs font-medium text-destructive">{error}</p>
+        <p className="text-xs font-medium text-destructive text-center">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-xs text-muted-foreground text-center">{hint}</p>
       ) : null}
     </div>
   );
@@ -218,15 +227,15 @@ export function ClaySectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('max-w-2xl', align === 'center' && 'mx-auto text-center', className)}>
+    <div className={cn('max-w-2xl mx-auto text-center', className)}>
       {eyebrow && (
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold-soft/60 px-4 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+        <span className="mb-2 sm:mb-4 inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-gold/60 bg-gold-soft/60 px-3.5 py-0.5 sm:px-4 sm:py-1 text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-primary text-center">
           <span className="h-1.5 w-1.5 rounded-full bg-gold" />
           {eyebrow}
         </span>
       )}
-      <h2 className="text-3xl font-semibold leading-tight text-foreground md:text-5xl">{title}</h2>
-      {description && <p className="mt-4 text-base text-muted-foreground md:text-lg">{description}</p>}
+      <h2 className="text-2xl sm:text-3xl md:text-5xl font-semibold leading-tight text-foreground text-center">{title}</h2>
+      {description && <p className="mt-2 sm:mt-4 text-xs sm:text-base text-muted-foreground md:text-lg text-center">{description}</p>}
     </div>
   );
 }
@@ -248,13 +257,13 @@ export function ClayStatCard({
   const surface = tone === 'maroon' ? 'clay-maroon' : tone === 'gold' ? 'clay-gold' : 'clay';
   const sub = tone === 'cream' ? 'text-muted-foreground' : 'opacity-80';
   return (
-    <div className={cn('rounded-3xl p-5', surface)}>
-      <div className="flex items-start justify-between gap-3">
+    <div className={cn('rounded-3xl p-5 text-center', surface)}>
+      <div className="flex items-center justify-between gap-3">
         <p className={cn('text-xs font-semibold uppercase tracking-wider', sub)}>{label}</p>
         {icon && <span className="[&_svg]:size-5 opacity-80">{icon}</span>}
       </div>
-      <p className="mt-3 font-display text-3xl font-semibold">{value}</p>
-      {trend && <p className={cn('mt-1 text-xs', sub)}>{trend}</p>}
+      <p className="mt-3 font-display text-3xl font-semibold text-center">{value}</p>
+      {trend && <p className={cn('mt-1 text-xs text-center', sub)}>{trend}</p>}
     </div>
   );
 }
@@ -281,14 +290,14 @@ export function ClayServiceCard({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'group clay relative flex h-full w-full flex-col items-start gap-4 p-6 text-left transition-all duration-300 hover:-translate-y-1.5 cursor-pointer',
+        'group clay relative flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center transition-all duration-300 hover:-translate-y-1.5 cursor-pointer',
         active && 'ring-2 ring-gold ring-offset-4 ring-offset-background'
       )}
     >
       <ClayIcon tone={active ? 'gold' : 'maroon'}>{icon}</ClayIcon>
       <div>
-        <h3 className="text-xl font-semibold">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        <h3 className="text-xl font-semibold text-center">{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground text-center">{description}</p>
       </div>
       {tag && <ClayBadge tone="cream" className="mt-auto">{tag}</ClayBadge>}
     </button>
@@ -298,8 +307,8 @@ export function ClayServiceCard({
 /* ClayTable — readable, minimal clay */
 export function ClayTable({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="clay overflow-x-auto p-2">
-      <table className={cn('w-full min-w-[640px] border-separate border-spacing-0 text-sm', className)} {...props} />
+    <div className="clay overflow-x-auto p-2 text-center">
+      <table className={cn('w-full min-w-[640px] border-separate border-spacing-0 text-sm text-center', className)} {...props} />
     </div>
   );
 }
@@ -308,7 +317,7 @@ export function ClayTh({ className, ...props }: React.ThHTMLAttributes<HTMLTable
   return (
     <th
       className={cn(
-        'bg-secondary px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-secondary-foreground first:rounded-l-xl last:rounded-r-xl',
+        'bg-secondary px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-secondary-foreground first:rounded-l-xl last:rounded-r-xl',
         className
       )}
       {...props}
@@ -317,6 +326,6 @@ export function ClayTh({ className, ...props }: React.ThHTMLAttributes<HTMLTable
 }
 
 export function ClayTd({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('border-b border-border/70 px-4 py-3.5', className)} {...props} />;
+  return <td className={cn('border-b border-border/70 px-4 py-3.5 text-center', className)} {...props} />;
 }
 

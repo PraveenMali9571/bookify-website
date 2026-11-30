@@ -16,7 +16,7 @@ export const ClaySelect: React.FC<ClaySelectProps> = ({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-xs font-semibold text-bookify-brown mb-1.5 uppercase tracking-wider">
+        <label className="block text-xs font-semibold text-bookify-brown mb-1.5 uppercase tracking-wider text-center">
           {label}
         </label>
       )}
@@ -32,7 +32,7 @@ export const ClaySelect: React.FC<ClaySelectProps> = ({
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-xs text-red-600 font-medium">{error}</p>}
+      {error && <p className="mt-1 text-xs text-red-600 font-medium text-center">{error}</p>}
     </div>
   );
 };

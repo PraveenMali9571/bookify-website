@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@bookify/shared-types": "workspace:*",
-    "@bookify/validation": "workspace:*",
     "@bookify/translations": "workspace:*",
+    "@bookify/validation": "workspace:*",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -22,6 +22,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.8.2",
     "morgan": "^1.10.0",
+    "socket.io": "^4.8.4",
     "zod": "^3.23.8"
   },
   "devDependencies": {
@@ -35,4 +36,3 @@
     "typescript": "^5.7.0"
   }
 }
-

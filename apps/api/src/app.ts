@@ -1,9 +1,17 @@
-import express, { Express, Request, Response } from 'express';
+import express, { Express, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { ENV } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.middleware.js';
+
+declare global {
+  namespace Express {
+    interface Request {
+      cookies?: Record<string, string>;
+    }
+  }
+}
 
 // Import Route Handlers
 import authRoutes from './modules/auth/auth.routes.js';
@@ -13,6 +21,8 @@ import leadRoutes from './modules/leads/lead.routes.js';
 import documentRoutes from './modules/documents/document.routes.js';
 import blogRoutes from './modules/blogs/blog.routes.js';
 import sheetRoutes from './modules/sheets/sheets.routes.js';
+import customerRoutes from './modules/customers/customer.routes.js';
+import notificationRoutes from './modules/notifications/notification.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -25,6 +35,24 @@ export function createApp(): Express {
       credentials: true,
     })
   );
+
+  // Native Cookie Parser Middleware (Zero external dependencies)
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    if (!req.cookies) {
+      req.cookies = {};
+      const cookieHeader = req.headers.cookie;
+      if (cookieHeader) {
+        cookieHeader.split(';').forEach((cookie) => {
+          const parts = cookie.split('=');
+          const key = parts[0]?.trim();
+          if (key) {
+            req.cookies![key] = decodeURIComponent(parts.slice(1).join('='));
+          }
+        });
+      }
+    }
+    next();
+  });
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -51,6 +79,8 @@ export function createApp(): Express {
   apiV1.use('/documents', documentRoutes);
   apiV1.use('/blogs', blogRoutes);
   apiV1.use('/sheets', sheetRoutes);
+  apiV1.use('/customers', customerRoutes);
+  apiV1.use('/notifications', notificationRoutes);
 
   app.use(ENV.API_PREFIX, apiV1);
 

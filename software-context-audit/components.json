@@ -1,0 +1,285 @@
+[
+  {
+    "id": "COMP-0001",
+    "name": "AdminNotificationCenter",
+    "file": "apps/web/components/admin/AdminNotificationCenter.tsx",
+    "category": "admin",
+    "usedBy": [
+      "apps/web/app/admin/layout.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0002",
+    "name": "SiteHeader",
+    "file": "apps/web/components/site/site-header.tsx",
+    "category": "layout",
+    "usedBy": [
+      "apps/web/app/layout.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0003",
+    "name": "SiteFooter",
+    "file": "apps/web/components/site/site-footer.tsx",
+    "category": "layout",
+    "usedBy": [
+      "apps/web/app/layout.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0004",
+    "name": "FloatingContact",
+    "file": "apps/web/components/site/floating-contact.tsx",
+    "category": "site",
+    "usedBy": [
+      "apps/web/app/layout.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0005",
+    "name": "VisitorPopup",
+    "file": "apps/web/components/site/visitor-popup.tsx",
+    "category": "site",
+    "usedBy": [
+      "apps/web/app/layout.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0006",
+    "name": "WhatsAppDialog",
+    "file": "apps/web/components/site/whatsapp-dialog.tsx",
+    "category": "site",
+    "usedBy": [
+      "apps/web/app/(public)/page.tsx",
+      "apps/web/app/(public)/contact/page.tsx",
+      "apps/web/components/site/floating-contact.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0007",
+    "name": "WhatsAppInquiryModal",
+    "file": "apps/web/components/site/whatsapp-inquiry-modal.tsx",
+    "category": "site",
+    "usedBy": [
+      "apps/web/components/site/whatsapp-dialog.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0008",
+    "name": "ShipmentInquiryCard",
+    "file": "apps/web/components/site/shipment-inquiry-card.tsx",
+    "category": "site",
+    "usedBy": [
+      "apps/web/app/(public)/page.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0009",
+    "name": "OurRegistrationsSection",
+    "file": "apps/web/components/site/our-registrations-section.tsx",
+    "category": "site",
+    "usedBy": [
+      "apps/web/app/(public)/page.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0010",
+    "name": "AddressEditModalForm",
+    "file": "apps/web/components/forms/AddressEditModalForm.tsx",
+    "category": "form",
+    "usedBy": [
+      "apps/web/app/(customer)/customer/book/page.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0011",
+    "name": "SectionCustomFields",
+    "file": "apps/web/components/forms/SectionCustomFields.tsx",
+    "category": "form",
+    "usedBy": [
+      "apps/web/app/(customer)/customer/book/page.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0012",
+    "name": "ConnectForm",
+    "file": "apps/web/components/forms/ConnectForm.tsx",
+    "category": "form",
+    "usedBy": [
+      "apps/web/app/(public)/business-shipping/page.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0013",
+    "name": "BookingForm",
+    "file": "apps/web/components/forms/BookingForm.tsx",
+    "category": "form",
+    "usedBy": [],
+    "note": "Unreferenced"
+  },
+  {
+    "id": "COMP-0014",
+    "name": "LanguageSwitcher",
+    "file": "apps/web/components/common/LanguageSwitcher.tsx",
+    "category": "common",
+    "usedBy": [
+      "apps/web/app/(customer)/layout.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0015",
+    "name": "WhatsAppModal",
+    "file": "apps/web/components/common/WhatsAppModal.tsx",
+    "category": "common",
+    "usedBy": [],
+    "note": "Legacy/Unreferenced"
+  },
+  {
+    "id": "COMP-0016",
+    "name": "clay (ClayCard, ClayButton, etc.)",
+    "file": "apps/web/components/clay/clay.tsx",
+    "category": "design-system",
+    "usedBy": [
+      "(public) pages"
+    ]
+  },
+  {
+    "id": "COMP-0017",
+    "name": "ClayBadge",
+    "file": "apps/web/components/ui/ClayBadge.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*",
+      "customer/*",
+      "blogs"
+    ]
+  },
+  {
+    "id": "COMP-0018",
+    "name": "ClayButton",
+    "file": "apps/web/components/ui/ClayButton.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*",
+      "customer/*",
+      "forms/*"
+    ]
+  },
+  {
+    "id": "COMP-0019",
+    "name": "ClayCard",
+    "file": "apps/web/components/ui/ClayCard.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*",
+      "customer/*",
+      "forms/*"
+    ]
+  },
+  {
+    "id": "COMP-0020",
+    "name": "ClayInput",
+    "file": "apps/web/components/ui/ClayInput.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*",
+      "customer/*",
+      "forms/*"
+    ]
+  },
+  {
+    "id": "COMP-0021",
+    "name": "ClayModal",
+    "file": "apps/web/components/ui/ClayModal.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*"
+    ]
+  },
+  {
+    "id": "COMP-0022",
+    "name": "ClaySectionHeader",
+    "file": "apps/web/components/ui/ClaySectionHeader.tsx",
+    "category": "ui",
+    "usedBy": [
+      "business-shipping",
+      "documents",
+      "blogs",
+      "privacy-policy",
+      "terms"
+    ]
+  },
+  {
+    "id": "COMP-0023",
+    "name": "ClaySelect",
+    "file": "apps/web/components/ui/ClaySelect.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*",
+      "customer/book",
+      "forms/*"
+    ]
+  },
+  {
+    "id": "COMP-0024",
+    "name": "ClayStatCard",
+    "file": "apps/web/components/ui/ClayStatCard.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/page.tsx"
+    ]
+  },
+  {
+    "id": "COMP-0025",
+    "name": "ClayTable",
+    "file": "apps/web/components/ui/ClayTable.tsx",
+    "category": "ui",
+    "usedBy": [
+      "admin/*",
+      "customer/*"
+    ]
+  },
+  {
+    "id": "COMP-0026",
+    "name": "Dialog",
+    "file": "apps/web/components/ui/dialog.tsx",
+    "category": "ui",
+    "usedBy": [
+      "floating-contact",
+      "visitor-popup",
+      "design-system",
+      "customer/book"
+    ]
+  },
+  {
+    "id": "COMP-0027",
+    "name": "ScaleCarousel",
+    "file": "apps/web/components/ui/ScaleCarousel.tsx",
+    "category": "ui",
+    "usedBy": [
+      "clay.tsx",
+      "services",
+      "home"
+    ]
+  },
+  {
+    "id": "COMP-0028",
+    "name": "ScrollStack",
+    "file": "apps/web/components/ui/ScrollStack.tsx",
+    "category": "ui",
+    "usedBy": [
+      "clay.tsx",
+      "home"
+    ]
+  },
+  {
+    "id": "COMP-0029",
+    "name": "Stack",
+    "file": "apps/web/components/ui/Stack.tsx",
+    "category": "ui",
+    "usedBy": [
+      "clay.tsx",
+      "home"
+    ]
+  }
+]

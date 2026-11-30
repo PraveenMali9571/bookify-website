@@ -72,17 +72,17 @@ export default function AdminRateChartPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-bookify-maroon font-serif">
+      <div className="flex flex-col items-center justify-between gap-4 text-center">
+        <div className="text-center">
+          <div className="flex items-center justify-center gap-2">
+            <h1 className="text-2xl font-black text-bookify-maroon font-serif text-center">
               Confidential Retail Rate Chart
             </h1>
             <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">
               Internal Only
             </span>
           </div>
-          <p className="text-xs text-stone-600 mt-0.5">
+          <p className="text-xs text-stone-600 mt-0.5 text-center">
             Internal pricing matrix for staff quoting. Strictly hidden from public visitors.
           </p>
         </div>

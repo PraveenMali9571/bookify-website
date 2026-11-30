@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/navigation';
+import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { ClayButton } from '../../components/ui/ClayButton';
+import { AdminNotificationCenter } from '../../components/admin/AdminNotificationCenter';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [adminToken, setAdminToken] = useState<string>('');
 
   useEffect(() => {
     // Skip auth guard for login page
@@ -22,6 +24,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       return;
     }
 
+    setAdminToken(token);
     try {
       setCurrentUser(JSON.parse(userStr));
     } catch {
@@ -41,10 +44,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navLinks = [
     { href: '/admin', label: '📊 Dashboard' },
+    { href: '/admin/customers', label: '👥 Customers' },
     { href: '/admin/bookings', label: '📦 Bookings' },
     { href: '/admin/pricing/rate-chart', label: '📈 Retail Rate Chart' },
     { href: '/admin/pricing/calculator', label: '🧮 Price Calculator' },
-    { href: '/admin/leads', label: '👥 Leads & Enquiries' },
+    { href: '/admin/leads', label: '💼 Leads & Enquiries' },
     { href: '/admin/documents', label: '📜 Documents' },
     { href: '/admin/audit-logs', label: '🔍 Audit Logs' },
   ];
@@ -63,6 +67,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         <div className="flex items-center space-x-4">
+          {adminToken && <AdminNotificationCenter token={adminToken} />}
           <span className="text-xs text-stone-300 hidden sm:inline">
             Logged in as <strong>{currentUser?.name || currentUser?.email || 'Admin'}</strong>
           </span>
@@ -77,7 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {navLinks.map((link) => {
           const isActive = pathname === link.href;
           return (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className={`px-3.5 py-1.5 rounded-full transition-all whitespace-nowrap ${
@@ -87,7 +92,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               }`}
             >
               {link.label}
-            </a>
+            </Link>
           );
         })}
       </div>

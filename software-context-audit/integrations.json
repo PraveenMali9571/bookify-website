@@ -1,0 +1,58 @@
+[
+  {
+    "id": "INT-0001",
+    "provider": "MongoDB / MongoDB Atlas",
+    "sdk": "mongoose ^8.8.2",
+    "status": "CONFIGURED",
+    "file": "apps/api/src/config/database.ts"
+  },
+  {
+    "id": "INT-0002",
+    "provider": "Google Sheets API v4",
+    "sdk": "googleapis ^144.0.0",
+    "status": "CONFIGURED",
+    "file": "apps/api/src/modules/sheets/sheets.service.ts"
+  },
+  {
+    "id": "INT-0003",
+    "provider": "Socket.IO",
+    "sdk": "socket.io ^4.8.4 / socket.io-client ^4.8.4",
+    "status": "VERIFIED_TEST",
+    "file": "apps/api/src/modules/notifications/socket.server.ts"
+  },
+  {
+    "id": "INT-0004",
+    "provider": "Meta WhatsApp Cloud API v21.0",
+    "sdk": "fetch",
+    "status": "CONFIGURED_OPTIONAL",
+    "file": "apps/web/app/api/send-whatsapp/route.ts"
+  },
+  {
+    "id": "INT-0005",
+    "provider": "WhatsApp Click-to-Chat (wa.me)",
+    "sdk": "URL",
+    "status": "VERIFIED_SOURCE",
+    "file": "apps/web/lib/shipping.ts"
+  },
+  {
+    "id": "INT-0006",
+    "provider": "Google Maps Embed",
+    "sdk": "iframe",
+    "status": "VERIFIED_SOURCE",
+    "file": "apps/web/components/site/site-footer.tsx"
+  },
+  {
+    "id": "INT-0007",
+    "provider": "India Post Adapter",
+    "sdk": "stub",
+    "status": "DISABLED_BY_FLAG",
+    "file": "apps/api/src/modules/carriers/adapters/india-post.adapter.ts"
+  },
+  {
+    "id": "INT-0008",
+    "provider": "Indian Railways PMS Adapter",
+    "sdk": "stub",
+    "status": "DISABLED_BY_FLAG",
+    "file": "apps/api/src/modules/carriers/adapters/railway.adapter.ts"
+  }
+]

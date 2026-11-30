@@ -1,0 +1,262 @@
+[
+  {
+    "id": "MODEL-0001",
+    "name": "User",
+    "collection": "users",
+    "file": "apps/api/src/modules/users/user.model.ts",
+    "fields": [
+      "name",
+      "email",
+      "mobile",
+      "passwordHash",
+      "role",
+      "permissions",
+      "isActive",
+      "lastLoginAt"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0002",
+    "name": "Customer",
+    "collection": "customers",
+    "file": "apps/api/src/modules/customers/customer.model.ts",
+    "fields": [
+      "customerId",
+      "fullName",
+      "mobile",
+      "email",
+      "dob",
+      "registeredAddress",
+      "status",
+      "passwordHash",
+      "passwordSetupToken",
+      "passwordSetupExpiresAt",
+      "tokenVersion",
+      "activeRefreshJtiHash",
+      "approvedBy",
+      "approvedAt",
+      "rejectionReason",
+      "suspendedAt",
+      "suspensionReason",
+      "sheetsSyncStatus",
+      "lastSyncedAt"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0003",
+    "name": "Booking",
+    "collection": "bookings",
+    "file": "apps/api/src/modules/bookings/booking.model.ts",
+    "fields": [
+      "bookingId",
+      "customerId",
+      "customerCustomId",
+      "dailySerial",
+      "dateKey",
+      "idempotencyKey",
+      "customer",
+      "pickupAddress",
+      "receiverAddress",
+      "parcel",
+      "shipmentBilling",
+      "handlingInstructions",
+      "customFields",
+      "status",
+      "statusHistory",
+      "assignedCarrier",
+      "carrierTrackingNumber",
+      "internalNotes",
+      "estimatedPriceInr",
+      "finalPriceInr",
+      "syncedToGoogleSheets",
+      "sheetsSyncedAt"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0004",
+    "name": "DailyCounter",
+    "collection": "dailycounters",
+    "file": "apps/api/src/modules/counters/counter.model.ts",
+    "fields": [
+      "scope",
+      "dateKey",
+      "ownerKey",
+      "seq"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0005",
+    "name": "PricingRule",
+    "collection": "pricingrules",
+    "file": "apps/api/src/modules/pricing/pricing.model.ts",
+    "fields": [
+      "serviceCarrier",
+      "originPincodePrefix",
+      "destinationZone",
+      "minWeightKg",
+      "maxWeightKg",
+      "baseRateInr",
+      "additionalWeightPerKgRateInr",
+      "volumetricDivisor",
+      "gstPercentage",
+      "fuelSurchargePercentage",
+      "docketChargeInr",
+      "transitEstimateDays",
+      "effectiveFrom",
+      "effectiveUntil",
+      "status",
+      "createdBy"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0006",
+    "name": "Lead",
+    "collection": "leads",
+    "file": "apps/api/src/modules/leads/lead.model.ts",
+    "fields": [
+      "leadId",
+      "name",
+      "mobile",
+      "email",
+      "customerType",
+      "monthlyParcelVolume",
+      "shippingRequirement",
+      "pickupRequirement",
+      "preferredContactMethod",
+      "message",
+      "source",
+      "status",
+      "contactConsent",
+      "syncedToGoogleSheets",
+      "assignedTo"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0007",
+    "name": "WebsiteVisitorLead",
+    "collection": "websitevisitorleads",
+    "file": "apps/api/src/modules/leads/lead.model.ts",
+    "fields": [
+      "name",
+      "mobile",
+      "customerType",
+      "shippingRequirement",
+      "contactConsent",
+      "pageVisited",
+      "sessionId"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0008",
+    "name": "BusinessDocument",
+    "collection": "businessdocuments",
+    "file": "apps/api/src/modules/documents/document.model.ts",
+    "fields": [
+      "documentName",
+      "documentType",
+      "registrationNumber",
+      "issuingAuthority",
+      "issueDate",
+      "expiryDate",
+      "fileUrl",
+      "fileSize",
+      "mimeType",
+      "isPubliclyVisible",
+      "verificationStatus",
+      "verifiedBy"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0009",
+    "name": "BlogPost",
+    "collection": "blogposts",
+    "file": "apps/api/src/modules/blogs/blog.model.ts",
+    "fields": [
+      "titleEn",
+      "titleHi",
+      "slugEn",
+      "slugHi",
+      "featuredImageUrl",
+      "featuredImageAlt",
+      "excerptEn",
+      "excerptHi",
+      "contentEn",
+      "contentHi",
+      "author",
+      "category",
+      "tags",
+      "status",
+      "publishedAt",
+      "seoTitle",
+      "seoDescription",
+      "canonicalUrl",
+      "isIndexable"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0010",
+    "name": "GoogleSheetSyncJob",
+    "collection": "googlesheetsyncjobs",
+    "file": "apps/api/src/modules/sheets/sheets.service.ts",
+    "fields": [
+      "entityType",
+      "entityId",
+      "targetTab",
+      "operation",
+      "status",
+      "attemptCount",
+      "maxAttempts",
+      "lastAttemptAt",
+      "nextRetryAt",
+      "errorMessage",
+      "payload"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0011",
+    "name": "Notification",
+    "collection": "notifications",
+    "file": "apps/api/src/modules/notifications/notification.model.ts",
+    "fields": [
+      "recipientRole",
+      "recipientId",
+      "type",
+      "title",
+      "message",
+      "relatedEntity",
+      "relatedId",
+      "eventKey",
+      "metadata",
+      "isRead"
+    ],
+    "timestamps": true
+  },
+  {
+    "id": "MODEL-0012",
+    "name": "AuditLog",
+    "collection": "auditlogs",
+    "file": "apps/api/src/modules/audit/audit.model.ts",
+    "fields": [
+      "action",
+      "performedBy",
+      "userEmail",
+      "targetEntity",
+      "targetId",
+      "changes",
+      "ipAddress",
+      "userAgent",
+      "timestamp"
+    ],
+    "timestamps": true
+  }
+]

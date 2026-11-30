@@ -1,0 +1,200 @@
+[
+  {
+    "id": "FUNC-0001",
+    "name": "bootstrap",
+    "file": "apps/api/src/server.ts",
+    "module": "core"
+  },
+  {
+    "id": "FUNC-0002",
+    "name": "createApp",
+    "file": "apps/api/src/app.ts",
+    "module": "core"
+  },
+  {
+    "id": "FUNC-0003",
+    "name": "connectDatabase",
+    "file": "apps/api/src/config/database.ts",
+    "module": "config"
+  },
+  {
+    "id": "FUNC-0004",
+    "name": "authenticateJwt",
+    "file": "apps/api/src/middleware/auth.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0005",
+    "name": "authenticateCustomerJwt",
+    "file": "apps/api/src/middleware/customerAuth.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0006",
+    "name": "verifyCsrfOrigin",
+    "file": "apps/api/src/middleware/csrf.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0007",
+    "name": "requireRole",
+    "file": "apps/api/src/middleware/rbac.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0008",
+    "name": "requirePermission",
+    "file": "apps/api/src/middleware/rbac.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0009",
+    "name": "rateLimiter",
+    "file": "apps/api/src/middleware/rateLimiter.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0010",
+    "name": "validateRequest",
+    "file": "apps/api/src/middleware/validate.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0011",
+    "name": "errorHandler",
+    "file": "apps/api/src/middleware/errorHandler.middleware.ts",
+    "module": "middleware"
+  },
+  {
+    "id": "FUNC-0012",
+    "name": "AuthService.login",
+    "file": "apps/api/src/modules/auth/auth.service.ts",
+    "module": "auth"
+  },
+  {
+    "id": "FUNC-0013",
+    "name": "AuthService.seedInitialAdminIfEmpty",
+    "file": "apps/api/src/modules/auth/auth.service.ts",
+    "module": "auth"
+  },
+  {
+    "id": "FUNC-0014",
+    "name": "BookingService.createBooking",
+    "file": "apps/api/src/modules/bookings/booking.service.ts",
+    "module": "bookings"
+  },
+  {
+    "id": "FUNC-0015",
+    "name": "BookingService.createCustomerBooking",
+    "file": "apps/api/src/modules/bookings/booking.service.ts",
+    "module": "bookings"
+  },
+  {
+    "id": "FUNC-0016",
+    "name": "BookingService.exportCustomerBookingsExcel",
+    "file": "apps/api/src/modules/bookings/booking.service.ts",
+    "module": "bookings"
+  },
+  {
+    "id": "FUNC-0017",
+    "name": "ExcelService.generateXlsxBuffer",
+    "file": "apps/api/src/modules/bookings/excel.service.ts",
+    "module": "bookings"
+  },
+  {
+    "id": "FUNC-0018",
+    "name": "CounterService.allocateDailySerial",
+    "file": "apps/api/src/modules/counters/counter.service.ts",
+    "module": "counters"
+  },
+  {
+    "id": "FUNC-0019",
+    "name": "CounterService.allocateCustomerId",
+    "file": "apps/api/src/modules/counters/counter.service.ts",
+    "module": "counters"
+  },
+  {
+    "id": "FUNC-0020",
+    "name": "CustomerService.register",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0021",
+    "name": "CustomerService.approveCustomer",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0022",
+    "name": "CustomerService.setupPassword",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0023",
+    "name": "CustomerService.login",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0024",
+    "name": "CustomerService.refreshToken",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0025",
+    "name": "CustomerService.logout",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0026",
+    "name": "CustomerService.updateAddress",
+    "file": "apps/api/src/modules/customers/customer.service.ts",
+    "module": "customers"
+  },
+  {
+    "id": "FUNC-0027",
+    "name": "calculateVolumetricWeight",
+    "file": "apps/api/src/modules/pricing/pricing.calculator.ts",
+    "module": "pricing"
+  },
+  {
+    "id": "FUNC-0028",
+    "name": "determineZoneFromPincode",
+    "file": "apps/api/src/modules/pricing/pricing.calculator.ts",
+    "module": "pricing"
+  },
+  {
+    "id": "FUNC-0029",
+    "name": "computeShipmentPricing",
+    "file": "apps/api/src/modules/pricing/pricing.calculator.ts",
+    "module": "pricing"
+  },
+  {
+    "id": "FUNC-0030",
+    "name": "SheetsService.processJob",
+    "file": "apps/api/src/modules/sheets/sheets.service.ts",
+    "module": "sheets"
+  },
+  {
+    "id": "FUNC-0031",
+    "name": "NotificationService.createNotification",
+    "file": "apps/api/src/modules/notifications/notification.service.ts",
+    "module": "notifications"
+  },
+  {
+    "id": "FUNC-0032",
+    "name": "initSocketServer",
+    "file": "apps/api/src/modules/notifications/socket.server.ts",
+    "module": "notifications"
+  },
+  {
+    "id": "FUNC-0033",
+    "name": "calculateRetailRate",
+    "file": "apps/web/lib/india-post-retail-tariffs.ts",
+    "module": "web-tariffs"
+  }
+]
