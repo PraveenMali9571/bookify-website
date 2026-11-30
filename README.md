@@ -137,3 +137,59 @@ npm run dev:web
 - **Parcel Booking Form:** [http://localhost:3000/booking](http://localhost:3000/booking)
 - **API Health Check:** [http://localhost:5000/health](http://localhost:5000/health)
 
+---
+
+## 4. Development Performance & File Watching (`inotify`)
+
+### Issue & Root Cause
+Previously, hardcoded Webpack file polling (`poll: 800` in `apps/web/next.config.mjs`) was active during local development. File polling forces Watchpack/Webpack to actively scan the filesystem tree every 800 milliseconds checking file modification timestamps. This introduced severe drawbacks:
+- Constant background CPU consumption (preventing CPU idle states and draining laptop batteries).
+- Unnecessary continuous disk I/O thrashing.
+- Sluggish Fast Refresh and delayed route compilation during development.
+
+### Resolution
+All polling logic (`poll: 800`, `config.watchOptions`, and `WATCHPACK_POLLING` conditionals) has been **100% removed** from `apps/web/next.config.mjs` and the main codebase.
+Standard server startup (`npm run dev` or `npm run dev:web`) now strictly relies on native operating system kernel file event watchers:
+- **Linux:** Native `inotify` kernel events (instantaneous change detection, near-zero idle CPU).
+- **macOS:** Native `fsevents`.
+- **Windows:** Native `ReadDirectoryChangesW`.
+
+### Docker & WSL Opt-In Polling Script
+In certain virtualized environments—such as Docker containers with bind mounts or WSL2 accessing drives across the Windows boundary (`/mnt/c/...`)—OS-level kernel file notifications do not propagate across the filesystem boundary.
+
+For those environments, an **isolated, opt-in helper script** is provided at `scripts/dev-polling.sh`:
+```bash
+# Run full development stack with polling enabled (Docker / WSL):
+./scripts/dev-polling.sh
+
+# Or run frontend only with polling:
+./scripts/dev-polling.sh npm run dev:web
+```
+
+This script sets `WATCHPACK_POLLING=true` and `CHOKIDAR_USEPOLLING=true` strictly for that execution without introducing any polling code into the main Next.js configuration or affecting standard development workflows.
+
+### Linux `inotify` & Dual-Boot Troubleshooting
+
+1. **Verify Kernel Watcher Limits:**
+   Large monorepos and modern web projects monitor many files and directories. Check your system's current limit:
+   ```bash
+   cat /proc/sys/fs/inotify/max_user_watches
+   ```
+   If the value is below `524288` (which can cause `ENOSPC: System limit for number of file watchers reached`), raise the limit:
+   - **Temporary (active immediately until reboot):**
+     ```bash
+     sudo sysctl fs.inotify.max_user_watches=524288
+     ```
+   - **Permanent:**
+     ```bash
+     echo "fs.inotify.max_user_watches=524288" | sudo tee -a /etc/sysctl.d/60-max-user-watches.conf
+     sudo sysctl -p /etc/sysctl.d/60-max-user-watches.conf
+     ```
+
+2. **Filesystem Mount in Dual-Boot Environments:**
+   Always clone and run the repository on a native Linux filesystem partition (`ext4`, `btrfs`, `xfs` under `/home/...`).
+   - Run `df -T .` to verify your filesystem type.
+   - If the project is placed on a Windows NTFS partition mounted under `/mnt/...` (via NTFS-3G or WSL), `inotify` events will not trigger reliably, necessitating fallback polling. Storing the project on `ext4` ensures native, lightning-fast file watching.
+
+
+# bookify-website
