@@ -36,6 +36,31 @@ export function formatMonthTitle(monthKey: string): string {
   }).format(d);
 }
 
+/**
+ * Shifts a YYYY-MM-DD dateKey by deltaDays using pure UTC calendar arithmetic
+ * so month, year, and leap-year boundaries never shift across timezones.
+ */
+export function shiftDateKey(dateKey: string, deltaDays: number): string {
+  const [yStr, mStr, dStr] = dateKey.split('-');
+  const dt = new Date(Date.UTC(parseInt(yStr, 10), parseInt(mStr, 10) - 1, parseInt(dStr, 10) + deltaDays));
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function formatReadableDateTitle(dateKey: string): string {
+  const [yStr, mStr, dStr] = dateKey.split('-');
+  const dt = new Date(Date.UTC(parseInt(yStr, 10), parseInt(mStr, 10) - 1, parseInt(dStr, 10)));
+  if (isNaN(dt.getTime())) return dateKey;
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(dt);
+}
+
 export interface CalendarGridCell {
   dateKey: string;
   dayNumber: number;

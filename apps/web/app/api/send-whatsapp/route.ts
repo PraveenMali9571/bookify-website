@@ -142,7 +142,10 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Error in /api/send-whatsapp:', error);
     return NextResponse.json(
-      { success: false, error: 'Internal server error while processing WhatsApp inquiry.' },
+      {
+        success: false,
+        error: error?.message || 'Internal server error while processing WhatsApp inquiry.',
+      },
       { status: 500 }
     );
   }

@@ -9,10 +9,13 @@ import {
 } from '@bookify/shared-types';
 import { ClayButton } from '@/components/ui/ClayButton';
 import { ClayBadge } from '@/components/ui/ClayBadge';
+import { ClayCard } from '@/components/ui/ClayCard';
+import { ClayStatCard } from '@/components/ui/ClayStatCard';
 import { ClayTable } from '@/components/ui/ClayTable';
 import { ClayModal } from '@/components/ui/ClayModal';
 import { ClaySelect } from '@/components/ui/ClaySelect';
 import { ClayInput } from '@/components/ui/ClayInput';
+import { CompactFilterBar } from '@/components/admin/bookings/CompactFilterBar';
 import { CustomerCardsView } from '@/components/admin/bookings/CustomerCardsView';
 import { AdminBookingMonthCalendar } from '@/components/admin/bookings/AdminBookingMonthCalendar';
 import { DateWiseBookingsPanel } from '@/components/admin/bookings/DateWiseBookingsPanel';
@@ -25,7 +28,7 @@ import {
 } from '@/components/admin/bookings/BookingDetailModals';
 import {
   getCurrentIstMonthKey,
-  getTodayIstDateKey,
+  shiftDateKey,
 } from '@/components/admin/bookings/calendarUtils';
 import {
   adminBulkUpdateBookings,
@@ -41,7 +44,7 @@ import {
   adminUpdateBookingStatus,
   adminUpdateCustomFieldDefinition,
 } from '@/lib/api';
-import { Settings2, Users, UserX, Globe } from 'lucide-react';
+import { Settings2, Users, UserX, Globe, Package, Clock, Truck, ListFilter } from 'lucide-react';
 
 type BookingMode = 'REGISTERED' | 'UNLINKED' | 'GLOBAL';
 
@@ -81,6 +84,9 @@ function AdminBookingsContent() {
   const selectedCustomerId = searchParams.get('customerId') || '';
   const selectedMonth = searchParams.get('month') || getCurrentIstMonthKey();
   const selectedDate = searchParams.get('date') || '';
+  const [overlayOpen, setOverlayOpen] = useState<boolean>(() =>
+    Boolean(searchParams.get('customerId') && searchParams.get('date'))
+  );
 
   const updateUrlParams = useCallback(
     (patch: Record<string, string | null>) => {
@@ -211,6 +217,9 @@ function AdminBookingsContent() {
   const [dateLoading, setDateLoading] = useState(false);
   const [dateError, setDateError] = useState('');
   const dateAbortRef = useRef<AbortController | null>(null);
+  const dateCacheRef = useRef<
+    Map<string, { kpis: IAdminDailyKpiSummary | null; items: any[]; total: number; totalPages: number }>
+  >(new Map());
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -220,11 +229,41 @@ function AdminBookingsContent() {
     return () => clearTimeout(t);
   }, [dateSearchInput]);
 
+  // Immediately swap to cached data or clear stale records when selectedDate or customer changes
+  useEffect(() => {
+    if (!selectedCustomerId || !selectedDate) return;
+    const isDefaultQuery =
+      !dateStatusFilter && !datePickupFilter && !datePaymentFilter && !dateSearchDebounced && datePage === 1;
+    const cacheKey = `${selectedCustomerId}:${selectedDate}`;
+    const cached = isDefaultQuery ? dateCacheRef.current.get(cacheKey) : undefined;
+    if (cached) {
+      setDateKpis(cached.kpis);
+      setDateBookings(cached.items);
+      setDateTotal(cached.total);
+      setDateTotalPages(cached.totalPages);
+    } else {
+      setDateBookings([]);
+      setDateKpis(null);
+    }
+  }, [
+    selectedCustomerId,
+    selectedDate,
+    dateStatusFilter,
+    datePickupFilter,
+    datePaymentFilter,
+    dateSearchDebounced,
+    datePage,
+  ]);
+
   const fetchDateBookings = useCallback(() => {
     if (!token || mode !== 'REGISTERED' || !selectedCustomerId || !selectedDate) return;
     dateAbortRef.current?.abort();
     const ctrl = new AbortController();
     dateAbortRef.current = ctrl;
+
+    const isDefaultQuery =
+      !dateStatusFilter && !datePickupFilter && !datePaymentFilter && !dateSearchDebounced && datePage === 1;
+    const cacheKey = `${selectedCustomerId}:${selectedDate}`;
 
     setDateLoading(true);
     setDateError('');
@@ -244,10 +283,17 @@ function AdminBookingsContent() {
     )
       .then((res) => {
         if (res.data?.customer) setCalendarCustomer(res.data.customer);
-        setDateKpis(res.data?.kpis || null);
-        setDateBookings(res.data?.items || []);
-        setDateTotal(res.data?.total || 0);
-        setDateTotalPages(res.data?.totalPages || 1);
+        const kpis = res.data?.kpis || null;
+        const items = res.data?.items || [];
+        const total = res.data?.total || 0;
+        const totalPages = res.data?.totalPages || 1;
+        setDateKpis(kpis);
+        setDateBookings(items);
+        setDateTotal(total);
+        setDateTotalPages(totalPages);
+        if (isDefaultQuery) {
+          dateCacheRef.current.set(cacheKey, { kpis, items, total, totalPages });
+        }
       })
       .catch((err) => {
         if (err?.name === 'AbortError') return;
@@ -277,26 +323,37 @@ function AdminBookingsContent() {
   const [globalLoading, setGlobalLoading] = useState(false);
   const [globalStatusFilter, setGlobalStatusFilter] = useState('');
   const [globalSearch, setGlobalSearch] = useState('');
+  const [globalSearchDebounced, setGlobalSearchDebounced] = useState('');
   const [globalPage, setGlobalPage] = useState(1);
+  const [globalTotal, setGlobalTotal] = useState(0);
   const [globalTotalPages, setGlobalTotalPages] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setGlobalSearchDebounced(globalSearch);
+      setGlobalPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [globalSearch]);
 
   const fetchGlobalBookings = useCallback(() => {
     if (!token || mode === 'REGISTERED') return;
     setGlobalLoading(true);
     adminGetBookings(token, {
       status: globalStatusFilter || undefined,
-      search: globalSearch || undefined,
+      search: globalSearchDebounced || undefined,
       unlinkedOnly: mode === 'UNLINKED',
       page: globalPage,
       limit: 20,
     })
       .then((res) => {
         setGlobalBookings(res.data?.items || []);
+        setGlobalTotal(res.data?.total || 0);
         setGlobalTotalPages(res.data?.totalPages || 1);
       })
       .catch((err) => console.error('Failed to load global bookings:', err))
       .finally(() => setGlobalLoading(false));
-  }, [token, mode, globalStatusFilter, globalSearch, globalPage]);
+  }, [token, mode, globalStatusFilter, globalSearchDebounced, globalPage]);
 
   useEffect(() => {
     fetchGlobalBookings();
@@ -306,6 +363,7 @@ function AdminBookingsContent() {
   // REAL-TIME SOCKET.IO INVALIDATION
   // ==========================================
   const refreshAllActive = useCallback(() => {
+    dateCacheRef.current.clear();
     fetchCustomerSummaries();
     fetchCalendarSummary();
     fetchDateBookings();
@@ -315,6 +373,11 @@ function AdminBookingsContent() {
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent)?.detail;
+      if (detail?.customerId && detail?.dateKey) {
+        dateCacheRef.current.delete(`${detail.customerId}:${detail.dateKey}`);
+      } else {
+        dateCacheRef.current.clear();
+      }
       if (mode === 'REGISTERED') {
         if (!selectedCustomerId) {
           fetchCustomerSummaries();
@@ -498,68 +561,64 @@ function AdminBookingsContent() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Mode Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-bookify-maroon font-serif">
-            Bookings Management
-          </h1>
-          <p className="text-xs text-stone-600 mt-0.5">
-            Customer-centric calendar workflow with backward-compatible walk-in and global views.
-          </p>
-        </div>
+    <div className="space-y-3">
+      {/* Compact Top Mode Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-xl font-black text-bookify-maroon font-serif">
+          Bookings
+        </h1>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-bookify-cream-light border border-amber-200 p-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <div className="inline-flex rounded-xl bg-bookify-cream-light border border-amber-200 p-0.5">
             <button
               type="button"
               onClick={() => updateUrlParams({ mode: 'REGISTERED' })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
                 mode === 'REGISTERED'
-                  ? 'bg-bookify-maroon text-white shadow-sm'
+                  ? 'bg-bookify-maroon text-white shadow-xs'
                   : 'text-bookify-brown hover:bg-amber-100'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              Registered Customers
+              <span>Customers</span>
             </button>
             <button
               type="button"
               onClick={() => updateUrlParams({ mode: 'UNLINKED', customerId: null, date: null })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
                 mode === 'UNLINKED'
-                  ? 'bg-bookify-maroon text-white shadow-sm'
+                  ? 'bg-bookify-maroon text-white shadow-xs'
                   : 'text-bookify-brown hover:bg-amber-100'
               }`}
             >
               <UserX className="w-3.5 h-3.5" />
-              Walk-in / Unlinked
+              <span>Walk-in</span>
             </button>
             <button
               type="button"
               onClick={() => updateUrlParams({ mode: 'GLOBAL', customerId: null, date: null })}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
                 mode === 'GLOBAL'
-                  ? 'bg-bookify-maroon text-white shadow-sm'
+                  ? 'bg-bookify-maroon text-white shadow-xs'
                   : 'text-bookify-brown hover:bg-amber-100'
               }`}
             >
               <Globe className="w-3.5 h-3.5" />
-              All Bookings
+              <span>All</span>
             </button>
           </div>
 
           {userRole === 'SUPER_ADMIN' && (
-            <ClayButton
-              variant="outline"
-              size="sm"
+            <button
+              type="button"
               onClick={openCustomFieldsModal}
-              className="flex items-center gap-1.5"
+              aria-label="Custom Fields Configuration"
+              title="Custom Fields Configuration"
+              className="min-h-[34px] px-2.5 rounded-xl border border-amber-200 bg-white text-xs font-bold text-bookify-maroon hover:bg-amber-50 inline-flex items-center gap-1.5"
             >
               <Settings2 className="w-3.5 h-3.5" />
-              Custom Fields
-            </ClayButton>
+              <span className="hidden sm:inline">Fields</span>
+            </button>
           )}
         </div>
       </div>
@@ -589,11 +648,12 @@ function AdminBookingsContent() {
           onPageChange={setCustPage}
           onSelectCustomer={(c) => {
             setCalendarCustomer(c);
+            setOverlayOpen(false);
             updateUrlParams({
               mode: 'REGISTERED',
               customerId: c._id,
               month: getCurrentIstMonthKey(),
-              date: getTodayIstDateKey(),
+              date: null,
             });
           }}
           onRefresh={fetchCustomerSummaries}
@@ -601,218 +661,330 @@ function AdminBookingsContent() {
       )}
 
       {mode === 'REGISTERED' && selectedCustomerId && (
-        <div className="space-y-6">
-          <AdminBookingMonthCalendar
-            customer={
-              calendarCustomer || {
-                _id: selectedCustomerId,
-                fullName: 'Loading customer...',
-              }
+        <AdminBookingMonthCalendar
+          customer={
+            calendarCustomer || {
+              _id: selectedCustomerId,
+              fullName: 'Loading customer...',
             }
-            month={selectedMonth}
-            selectedDate={selectedDate}
-            days={calendarDays}
-            loading={calendarLoading}
-            onBackToCustomers={() =>
-              updateUrlParams({ customerId: null, date: null, month: null })
-            }
-            onMonthChange={(newMonth) => updateUrlParams({ month: newMonth })}
-            onSelectDate={(newDate) => {
-              setDatePage(1);
-              updateUrlParams({ date: newDate });
-            }}
-          />
-
-          {selectedDate && (
-            <DateWiseBookingsPanel
-              customer={
-                calendarCustomer || {
-                  _id: selectedCustomerId,
-                  fullName: 'Customer',
-                }
-              }
-              dateKey={selectedDate}
-              kpis={dateKpis}
-              bookings={dateBookings}
-              loading={dateLoading}
-              error={dateError}
-              page={datePage}
-              totalPages={dateTotalPages}
-              total={dateTotal}
-              statusFilter={dateStatusFilter}
-              pickupFilter={datePickupFilter}
-              paymentFilter={datePaymentFilter}
-              search={dateSearchInput}
-              onStatusFilterChange={(v) => {
-                setDateStatusFilter(v);
-                setDatePage(1);
-              }}
-              onPickupFilterChange={(v) => {
-                setDatePickupFilter(v);
-                setDatePage(1);
-              }}
-              onPaymentFilterChange={(v) => {
-                setDatePaymentFilter(v);
-                setDatePage(1);
-              }}
-              onSearchChange={setDateSearchInput}
-              onPageChange={setDatePage}
-              onRefresh={fetchDateBookings}
-              onDownloadAllPdf={handleDownloadAllPdf}
-              onDownloadExcel={handleDownloadExcel}
-              exportingPdf={exportingPdf}
-              exportingExcel={exportingExcel}
-              onSendCustomerWhatsApp={() => {
-                const name = calendarCustomer?.fullName || 'Customer';
-                const mobile = calendarCustomer?.mobile || '';
-                const msg =
-                  `Hello ${name}, here is your Bookify daily dispatch summary for ${selectedDate}:\n` +
-                  `• Total Bookings: ${dateKpis?.totalBookings || 0} (${dateKpis?.totalParcels || 0} parcels)\n` +
-                  `• Completed Pickups: ${dateKpis?.completedPickups || 0} | Pending: ${dateKpis?.pendingPickups || 0}\n` +
-                  `• Known Outstanding: ₹${(dateKpis?.knownOutstandingAmountInr || 0).toLocaleString('en-IN')}\n` +
-                  `Thank you for shipping with Bookify Udaipur.`;
-                setWhatsappTarget({ recipientLabel: name, mobile, initialMessage: msg });
-              }}
-              onBulkAction={(ids, action) => setBulkModal({ bookingIds: ids, action })}
-              onOpenForm={(id) => setFormBookingId(id)}
-              onDownloadSinglePdf={handleDownloadSinglePdf}
-              onPrintSlip={(b) => setPrintBooking(b)}
-              onOpenPickupModal={(b) => setPickupBooking(b)}
-              onOpenPaymentModal={(b) => setPaymentBooking(b)}
-              onOpenStatusModal={(b) => {
-                setStatusModalBooking(b);
-                setNewStatus(b.status === 'PENDING_REVIEW' ? 'APPROVED' : b.status);
-                setStatusCarrier(b.assignedCarrier || '');
-                setStatusAwb(b.carrierTrackingNumber || '');
-                setStatusFinalPrice(
-                  typeof b.finalPriceInr === 'number' ? String(b.finalPriceInr) : ''
-                );
-                setStatusNotes('');
-              }}
-              onSendBookingWhatsApp={(b) => {
-                const mobile = b.receiverAddress?.mobile || calendarCustomer?.mobile || '';
-                const label = `${b.receiverAddress?.contactPerson || 'Recipient'} (${b.bookingId})`;
-                const msg =
-                  `Bookify Consignment Update (${b.bookingId})\n` +
-                  `Status: ${b.status}\n` +
-                  `AWB: ${b.carrierTrackingNumber || 'Pending'}\n` +
-                  `Pickup: ${b.pickup?.status || 'UNKNOWN'} | Payment: ${b.payment?.status || 'UNKNOWN'}`;
-                setWhatsappTarget({ recipientLabel: label, mobile, initialMessage: msg });
-              }}
-            />
+          }
+          month={selectedMonth}
+          selectedDate={selectedDate}
+          days={calendarDays}
+          loading={calendarLoading}
+          overlayOpen={overlayOpen}
+          hasNestedModalOpen={Boolean(
+            formBookingId ||
+              pickupBooking ||
+              paymentBooking ||
+              printBooking ||
+              whatsappTarget ||
+              statusModalBooking ||
+              bulkModal ||
+              cfModalOpen
           )}
-        </div>
+          onBackToCustomers={() => {
+            setOverlayOpen(false);
+            updateUrlParams({ customerId: null, date: null, month: null });
+          }}
+          onMonthChange={(newMonth) => updateUrlParams({ month: newMonth })}
+          onSelectDate={(newDate) => {
+            setDatePage(1);
+            setOverlayOpen(true);
+            updateUrlParams({ date: newDate, month: newDate.slice(0, 7) });
+          }}
+          onCloseOverlay={() => setOverlayOpen(false)}
+          onPrevDate={() => {
+            if (!selectedDate) return;
+            const prevKey = shiftDateKey(selectedDate, -1);
+            setDatePage(1);
+            setOverlayOpen(true);
+            updateUrlParams({ date: prevKey, month: prevKey.slice(0, 7) });
+          }}
+          onNextDate={() => {
+            if (!selectedDate) return;
+            const nextKey = shiftDateKey(selectedDate, 1);
+            setDatePage(1);
+            setOverlayOpen(true);
+            updateUrlParams({ date: nextKey, month: nextKey.slice(0, 7) });
+          }}
+          dateWorkspaceNode={
+            selectedDate ? (
+              <DateWiseBookingsPanel
+                embeddedInOverlay={true}
+                customer={
+                  calendarCustomer || {
+                    _id: selectedCustomerId,
+                    fullName: 'Customer',
+                  }
+                }
+                dateKey={selectedDate}
+                kpis={dateKpis}
+                bookings={dateBookings}
+                loading={dateLoading}
+                error={dateError}
+                page={datePage}
+                totalPages={dateTotalPages}
+                total={dateTotal}
+                statusFilter={dateStatusFilter}
+                pickupFilter={datePickupFilter}
+                paymentFilter={datePaymentFilter}
+                search={dateSearchInput}
+                onStatusFilterChange={(v) => {
+                  setDateStatusFilter(v);
+                  setDatePage(1);
+                }}
+                onPickupFilterChange={(v) => {
+                  setDatePickupFilter(v);
+                  setDatePage(1);
+                }}
+                onPaymentFilterChange={(v) => {
+                  setDatePaymentFilter(v);
+                  setDatePage(1);
+                }}
+                onSearchChange={setDateSearchInput}
+                onPageChange={setDatePage}
+                onRefresh={() => {
+                  if (selectedCustomerId && selectedDate) {
+                    dateCacheRef.current.delete(`${selectedCustomerId}:${selectedDate}`);
+                  }
+                  fetchDateBookings();
+                }}
+                onDownloadAllPdf={handleDownloadAllPdf}
+                onDownloadExcel={handleDownloadExcel}
+                exportingPdf={exportingPdf}
+                exportingExcel={exportingExcel}
+                onSendCustomerWhatsApp={() => {
+                  const name = calendarCustomer?.fullName || 'Customer';
+                  const mobile = calendarCustomer?.mobile || '';
+                  const msg =
+                    `Hello ${name}, here is your Bookify daily dispatch summary for ${selectedDate}:\n` +
+                    `• Total Bookings: ${dateKpis?.totalBookings || 0} (${dateKpis?.totalParcels || 0} parcels)\n` +
+                    `• Completed Pickups: ${dateKpis?.completedPickups || 0} | Pending: ${dateKpis?.pendingPickups || 0}\n` +
+                    `• Known Outstanding: ₹${(dateKpis?.knownOutstandingAmountInr || 0).toLocaleString('en-IN')}\n` +
+                    `Thank you for shipping with Bookify Udaipur.`;
+                  setWhatsappTarget({ recipientLabel: name, mobile, initialMessage: msg });
+                }}
+                onBulkAction={(ids, action) => setBulkModal({ bookingIds: ids, action })}
+                onOpenForm={(id) => setFormBookingId(id)}
+                onDownloadSinglePdf={handleDownloadSinglePdf}
+                onPrintSlip={(b) => setPrintBooking(b)}
+                onOpenPickupModal={(b) => setPickupBooking(b)}
+                onOpenPaymentModal={(b) => setPaymentBooking(b)}
+                onOpenStatusModal={(b) => {
+                  setStatusModalBooking(b);
+                  setNewStatus(b.status === 'PENDING_REVIEW' ? 'APPROVED' : b.status);
+                  setStatusCarrier(b.assignedCarrier || '');
+                  setStatusAwb(b.carrierTrackingNumber || '');
+                  setStatusFinalPrice(
+                    typeof b.finalPriceInr === 'number' ? String(b.finalPriceInr) : ''
+                  );
+                  setStatusNotes('');
+                }}
+                onSendBookingWhatsApp={(b) => {
+                  const mobile = b.receiverAddress?.mobile || calendarCustomer?.mobile || '';
+                  const label = `${b.receiverAddress?.contactPerson || 'Recipient'} (${b.bookingId})`;
+                  const msg =
+                    `Bookify Consignment Update (${b.bookingId})\n` +
+                    `Status: ${b.status}\n` +
+                    `AWB: ${b.carrierTrackingNumber || 'Pending'}\n` +
+                    `Pickup: ${b.pickup?.status || 'UNKNOWN'} | Payment: ${b.payment?.status || 'UNKNOWN'}`;
+                  setWhatsappTarget({ recipientLabel: label, mobile, initialMessage: msg });
+                }}
+              />
+            ) : null
+          }
+        />
       )}
 
       {/* MODE 2 & 3: WALK-IN / UNLINKED & GLOBAL BOOKINGS */}
       {(mode === 'UNLINKED' || mode === 'GLOBAL') && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              type="text"
-              value={globalSearch}
-              onChange={(e) => {
-                setGlobalSearch(e.target.value);
-                setGlobalPage(1);
-              }}
-              placeholder="Search Booking ID, Customer, Mobile..."
-              className="text-xs px-3 py-2 rounded-xl border border-amber-200 bg-white min-w-[240px]"
+        <div className="space-y-3">
+          {/* Compact Top KPIs */}
+          <div className="grid grid-cols-3 gap-2">
+            <ClayStatCard
+              compact
+              icon={<Package />}
+              title={mode === 'UNLINKED' ? 'Walk-in Total' : 'All Matched'}
+              value={globalTotal}
             />
-            <select
-              value={globalStatusFilter}
-              onChange={(e) => {
-                setGlobalStatusFilter(e.target.value);
-                setGlobalPage(1);
-              }}
-              className="text-xs font-semibold px-3 py-2 rounded-xl border border-amber-200 bg-white"
-            >
-              <option value="">All Statuses</option>
-              <option value="PENDING_REVIEW">Pending Review</option>
-              <option value="APPROVED">Approved</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="DISPATCHED">Dispatched</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
-            <ClayButton variant="primary" size="sm" onClick={fetchGlobalBookings}>
-              Refresh
-            </ClayButton>
+            <ClayStatCard
+              compact
+              icon={<Clock />}
+              title="Pending Review (Pg)"
+              value={globalBookings.filter((b) => b.status === 'PENDING_REVIEW').length}
+            />
+            <ClayStatCard
+              compact
+              icon={<Truck />}
+              title="Pickup Due (Pg)"
+              value={globalBookings.filter((b) => b.pickup?.status === 'PENDING').length}
+            />
           </div>
 
+          {/* Persistent Icon-Triggered Filter Toolbar */}
+          <CompactFilterBar
+            searchValue={globalSearch}
+            searchPlaceholder="Booking ID, Customer, Mobile..."
+            onSearchChange={(val) => {
+              setGlobalSearch(val);
+              setGlobalPage(1);
+            }}
+            onRefresh={fetchGlobalBookings}
+            onResetAll={() => {
+              setGlobalSearch('');
+              setGlobalStatusFilter('');
+              setGlobalPage(1);
+            }}
+            filters={[
+              {
+                id: 'globalStatus',
+                label: 'Status',
+                value: globalStatusFilter,
+                defaultValue: '',
+                icon: <ListFilter />,
+                onChange: (val) => {
+                  setGlobalStatusFilter(val);
+                  setGlobalPage(1);
+                },
+                options: [
+                  { value: '', label: 'All Statuses' },
+                  { value: 'PENDING_REVIEW', label: 'Pending Review' },
+                  { value: 'APPROVED', label: 'Approved' },
+                  { value: 'PROCESSING', label: 'Processing' },
+                  { value: 'DISPATCHED', label: 'Dispatched' },
+                  { value: 'DELIVERED', label: 'Delivered' },
+                  { value: 'REJECTED', label: 'Rejected' },
+                  { value: 'CANCELLED', label: 'Cancelled' },
+                ],
+              },
+            ]}
+          />
+
           {globalLoading ? (
-            <div className="text-center py-12 text-stone-500 text-xs font-semibold">
+            <div className="text-center py-10 text-stone-500 text-xs font-semibold">
               Loading bookings...
             </div>
           ) : globalBookings.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-2xl border border-amber-200 text-stone-600 text-xs">
+            <div className="text-center py-10 bg-white rounded-2xl border border-amber-200 text-stone-600 text-xs">
               No bookings match the selected criteria.
             </div>
           ) : (
-            <ClayTable
-              headers={[
-                'Booking ID',
-                'Date',
-                'Customer',
-                'Receiver',
-                'Parcel Spec',
-                'Status',
-                'Pickup / Pay',
-                'Actions',
-              ]}
-            >
-              {globalBookings.map((b) => (
-                <tr key={b.bookingId} className="hover:bg-amber-50/50 transition-colors text-left">
-                  <td className="px-4 py-3 font-mono font-bold text-xs text-bookify-maroon">
-                    {b.bookingId}
-                  </td>
-                  <td className="px-4 py-3 text-xs whitespace-nowrap">
-                    {b.dateKey || new Date(b.createdAt).toLocaleDateString('en-IN')}
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <p className="font-bold text-stone-800">{b.customer?.name}</p>
-                    <p className="text-stone-500 font-mono">{b.customer?.mobile}</p>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <p className="font-semibold">
-                      {b.receiverAddress?.city} ({b.receiverAddress?.pincode})
+            <>
+              <div className="hidden md:block">
+                <ClayTable
+                  headers={[
+                    'Booking ID',
+                    'Date',
+                    'Customer',
+                    'Receiver',
+                    'Parcel',
+                    'Status',
+                    'Pickup / Pay',
+                    'Actions',
+                  ]}
+                >
+                  {globalBookings.map((b) => (
+                    <tr key={b.bookingId} className="hover:bg-amber-50/50 transition-colors text-left">
+                      <td className="px-3 py-2 font-mono font-bold text-xs text-bookify-maroon whitespace-nowrap">
+                        {b.bookingId}
+                      </td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap">
+                        {b.dateKey || new Date(b.createdAt).toLocaleDateString('en-IN')}
+                      </td>
+                      <td className="px-3 py-2 text-xs">
+                        <p className="font-bold text-stone-800">{b.customer?.name}</p>
+                        <p className="text-stone-500 font-mono text-[11px]">{b.customer?.mobile}</p>
+                      </td>
+                      <td className="px-3 py-2 text-xs">
+                        <p className="font-semibold">
+                          {b.receiverAddress?.city} ({b.receiverAddress?.pincode})
+                        </p>
+                        <p className="text-stone-400 text-[11px]">{b.receiverAddress?.contactPerson}</p>
+                      </td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap">
+                        {b.parcel?.actualWeightKg} kg ({b.parcel?.parcelType})
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <ClayBadge variant="gold">{b.status}</ClayBadge>
+                      </td>
+                      <td className="px-3 py-2 text-[11px] whitespace-nowrap">
+                        <div>P: {b.pickup?.status || 'UNKNOWN'}</div>
+                        <div>$: {b.payment?.status || 'UNKNOWN'}</div>
+                      </td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap space-x-1">
+                        <ClayButton size="sm" variant="outline" onClick={() => setFormBookingId(b.bookingId)}>
+                          Form
+                        </ClayButton>
+                        <ClayButton
+                          size="sm"
+                          variant="gold"
+                          onClick={() => {
+                            setStatusModalBooking(b);
+                            setNewStatus(b.status === 'PENDING_REVIEW' ? 'APPROVED' : b.status);
+                            setStatusCarrier(b.assignedCarrier || '');
+                            setStatusAwb(b.carrierTrackingNumber || '');
+                            setStatusFinalPrice(
+                              typeof b.finalPriceInr === 'number' ? String(b.finalPriceInr) : ''
+                            );
+                            setStatusNotes('');
+                          }}
+                        >
+                          Status
+                        </ClayButton>
+                      </td>
+                    </tr>
+                  ))}
+                </ClayTable>
+              </div>
+
+              {/* Mobile Cards for Walk-in / Global */}
+              <div className="md:hidden space-y-2.5">
+                {globalBookings.map((b) => (
+                  <ClayCard key={b.bookingId} variant="flat" className="!p-3 space-y-2 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-mono font-bold text-bookify-maroon">{b.bookingId}</p>
+                        <p className="text-[11px] text-stone-500">
+                          {b.customer?.name} · {b.customer?.mobile}
+                        </p>
+                      </div>
+                      <ClayBadge variant="gold">{b.status}</ClayBadge>
+                    </div>
+                    <p className="text-[11px] text-stone-600">
+                      To: {b.receiverAddress?.contactPerson} ({b.receiverAddress?.city} -{' '}
+                      {b.receiverAddress?.pincode})
                     </p>
-                    <p className="text-stone-400 text-[11px]">{b.receiverAddress?.contactPerson}</p>
-                  </td>
-                  <td className="px-4 py-3 text-xs whitespace-nowrap">
-                    {b.parcel?.actualWeightKg} kg ({b.parcel?.parcelType})
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <ClayBadge variant="gold">{b.status}</ClayBadge>
-                  </td>
-                  <td className="px-4 py-3 text-[11px] whitespace-nowrap">
-                    <div>P: {b.pickup?.status || 'UNKNOWN'}</div>
-                    <div>$: {b.payment?.status || 'UNKNOWN'}</div>
-                  </td>
-                  <td className="px-4 py-3 text-xs whitespace-nowrap space-x-1.5">
-                    <ClayButton size="sm" variant="outline" onClick={() => setFormBookingId(b.bookingId)}>
-                      Form
-                    </ClayButton>
-                    <ClayButton
-                      size="sm"
-                      variant="gold"
-                      onClick={() => {
-                        setStatusModalBooking(b);
-                        setNewStatus(b.status === 'PENDING_REVIEW' ? 'APPROVED' : b.status);
-                        setStatusCarrier(b.assignedCarrier || '');
-                        setStatusAwb(b.carrierTrackingNumber || '');
-                        setStatusFinalPrice(
-                          typeof b.finalPriceInr === 'number' ? String(b.finalPriceInr) : ''
-                        );
-                        setStatusNotes('');
-                      }}
-                    >
-                      Status
-                    </ClayButton>
-                  </td>
-                </tr>
-              ))}
-            </ClayTable>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-amber-100">
+                      <span className="text-[11px] font-mono text-stone-600">
+                        P: {b.pickup?.status || 'UNKNOWN'} · $: {b.payment?.status || 'UNKNOWN'}
+                      </span>
+                      <div className="flex gap-1.5">
+                        <ClayButton size="sm" variant="outline" onClick={() => setFormBookingId(b.bookingId)}>
+                          Form
+                        </ClayButton>
+                        <ClayButton
+                          size="sm"
+                          variant="gold"
+                          onClick={() => {
+                            setStatusModalBooking(b);
+                            setNewStatus(b.status === 'PENDING_REVIEW' ? 'APPROVED' : b.status);
+                            setStatusCarrier(b.assignedCarrier || '');
+                            setStatusAwb(b.carrierTrackingNumber || '');
+                            setStatusFinalPrice(
+                              typeof b.finalPriceInr === 'number' ? String(b.finalPriceInr) : ''
+                            );
+                            setStatusNotes('');
+                          }}
+                        >
+                          Status
+                        </ClayButton>
+                      </div>
+                    </div>
+                  </ClayCard>
+                ))}
+              </div>
+            </>
           )}
 
           {globalTotalPages > 1 && (

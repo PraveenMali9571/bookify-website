@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ClayStatCard } from '../../components/ui/ClayStatCard';
 import { ClayCard } from '../../components/ui/ClayCard';
 import { ClayButton } from '../../components/ui/ClayButton';
 import { adminGetBookings, adminGetLeads, adminGetRates } from '../../lib/api';
+import { Clock, Package, Users, TrendingUp, RefreshCw, ArrowRight } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState({
@@ -16,10 +17,11 @@ export default function AdminDashboardPage() {
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const loadDashboard = useCallback(() => {
     const token = localStorage.getItem('bookify_admin_token') || '';
     if (!token) return;
 
+    setLoading(true);
     Promise.all([
       adminGetBookings(token, { status: 'PENDING_REVIEW' }).catch(() => ({ data: { total: 0 } })),
       adminGetBookings(token).catch(() => ({ data: { total: 0 } })),
@@ -37,72 +39,103 @@ export default function AdminDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
   return (
-    <div className="space-y-8">
-      <div className="text-center">
-        <h1 className="text-3xl font-black text-bookify-maroon font-serif text-center">
-          Operations Overview & Control Desk
+    <div className="space-y-4">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-xl font-black text-bookify-maroon font-serif">
+          Dashboard
         </h1>
-        <p className="text-sm text-stone-600 mt-1 text-center">
-          Udaipur Logistics Hub • Real-time booking requests, lead dispatch, and confidential tariff controls.
-        </p>
+        <button
+          type="button"
+          onClick={loadDashboard}
+          aria-label="Refresh dashboard"
+          title="Refresh dashboard"
+          className="min-h-[36px] min-w-[36px] px-2.5 rounded-lg border border-amber-200 bg-white text-bookify-brown hover:bg-amber-50 inline-flex items-center gap-1.5 text-xs font-bold"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span className="hidden sm:inline">Refresh</span>
+        </button>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Compact Top KPIs: 2-col narrow / 4-col desktop */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <ClayStatCard
+          compact
+          icon={<Clock />}
           title="Pending Review"
-          value={loading ? '...' : stats.pendingBookings}
-          subtitle="New customer booking requests"
-          icon="⏳"
+          value={loading ? '—' : stats.pendingBookings}
+          subtitle="Awaiting review"
         />
         <ClayStatCard
+          compact
+          icon={<Package />}
           title="Total Bookings"
-          value={loading ? '...' : stats.totalBookings}
-          subtitle="All recorded consignments"
-          icon="📦"
+          value={loading ? '—' : stats.totalBookings}
+          subtitle="All consignments"
         />
         <ClayStatCard
-          title="Customer Leads"
-          value={loading ? '...' : stats.totalLeads}
-          subtitle="Connect inquiries & popups"
-          icon="👥"
+          compact
+          icon={<Users />}
+          title="Leads"
+          value={loading ? '—' : stats.totalLeads}
+          subtitle="Inquiries & popups"
         />
         <ClayStatCard
-          title="Active Rate Slabs"
-          value={loading ? '...' : stats.activeRates}
-          subtitle="Internal pricing matrix"
-          icon="📈"
+          compact
+          icon={<TrendingUp />}
+          title="Rate Slabs"
+          value={loading ? '—' : stats.activeRates}
+          subtitle="Pricing rules"
         />
       </div>
 
-      {/* Quick Action Panels */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <ClayCard variant="raised" className="space-y-4 p-6">
-          <h3 className="text-xl font-bold text-bookify-maroon">Booking Pipeline</h3>
-          <p className="text-sm text-stone-600">
-            Review incoming online parcel booking requests. Check PIN code serviceability, assign carriers, approve or reject shipments.
-          </p>
-          <div className="pt-2">
+      {/* Symmetrical Operational Action Panels */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <ClayCard variant="raised" className="!p-4 flex flex-col justify-between gap-3 h-full">
+          <div className="space-y-1.5">
+            <h2 className="text-base font-black text-bookify-maroon">
+              Booking & Customer Operations
+            </h2>
+            <p className="text-xs text-stone-600">
+              Manage customer-centric bookings, daily pickups, payments, and registration approvals.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
             <Link href="/admin/bookings">
-              <ClayButton variant="primary" size="md">
-                Manage Bookings →
+              <ClayButton variant="primary" size="sm" className="inline-flex items-center gap-1">
+                <span>Bookings</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </ClayButton>
+            </Link>
+            <Link href="/admin/customers">
+              <ClayButton variant="outline" size="sm">
+                Customers
               </ClayButton>
             </Link>
           </div>
         </ClayCard>
 
-        <ClayCard variant="raised" className="space-y-4 p-6 border-2 border-bookify-gold/60">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold text-bookify-maroon">Private Pricing Engine</h3>
-            <span className="text-[10px] uppercase font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded">
-              Confidential
-            </span>
+        <ClayCard
+          variant="raised"
+          className="!p-4 flex flex-col justify-between gap-3 h-full border border-bookify-gold/60"
+        >
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-black text-bookify-maroon">Private Pricing Engine</h2>
+              <span className="text-[10px] uppercase font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded">
+                Internal
+              </span>
+            </div>
+            <p className="text-xs text-stone-600">
+              Configure internal retail rate slabs and compute volumetric parcel pricing.
+            </p>
           </div>
-          <p className="text-sm text-stone-600">
-            Configure internal retail rate rules, weight slabs, and calculate volumetric pricing using the internal divisor formula.
-          </p>
-          <div className="pt-2 flex gap-3">
+          <div className="flex flex-wrap gap-2 pt-1">
             <Link href="/admin/pricing/rate-chart">
               <ClayButton variant="gold" size="sm">
                 Rate Chart
@@ -110,7 +143,7 @@ export default function AdminDashboardPage() {
             </Link>
             <Link href="/admin/pricing/calculator">
               <ClayButton variant="outline" size="sm">
-                Volumetric Calculator
+                Price Calculator
               </ClayButton>
             </Link>
           </div>
@@ -119,4 +152,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-

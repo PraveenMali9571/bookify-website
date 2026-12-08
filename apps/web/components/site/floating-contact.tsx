@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Phone, MessageCircle } from 'lucide-react';
 import { WhatsAppDialog } from './whatsapp-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -48,9 +49,14 @@ const COORDINATORS: Coordinator[] = [
 ];
 
 export function FloatingContact() {
+  const pathname = usePathname();
   const { lang } = useLang();
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [isCallOpen, setIsCallOpen] = useState(false);
+
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
 
   const isHindi = lang === 'hi';
 

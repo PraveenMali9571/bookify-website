@@ -10,6 +10,7 @@
     "test": "echo \"Running API tests...\""
   },
   "dependencies": {
+    "@bookify/pdf-document": "workspace:*",
     "@bookify/shared-types": "workspace:*",
     "@bookify/translations": "workspace:*",
     "@bookify/validation": "workspace:*",

@@ -1,9 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { ENV } from '../config/env.js';
-
-const ALLOWED_ORIGINS = new Set(
-  [ENV.CORS_ORIGIN, 'http://localhost:3000', 'http://127.0.0.1:3000'].filter(Boolean)
-);
+import { isAllowedOrigin } from '../config/cors.js';
 
 /**
  * Origin/Referer CSRF check for cookie-authenticated state-changing endpoints.
@@ -15,7 +11,7 @@ export function verifyCsrfOrigin(req: Request, res: Response, next: NextFunction
   const referer = req.headers.referer;
 
   if (origin) {
-    if (!ALLOWED_ORIGINS.has(origin)) {
+    if (!isAllowedOrigin(origin)) {
       res.status(403).json({
         success: false,
         error: 'CSRF check failed: untrusted request origin.',
@@ -28,7 +24,7 @@ export function verifyCsrfOrigin(req: Request, res: Response, next: NextFunction
   if (referer) {
     try {
       const refOrigin = new URL(referer).origin;
-      if (!ALLOWED_ORIGINS.has(refOrigin)) {
+      if (!isAllowedOrigin(refOrigin)) {
         res.status(403).json({
           success: false,
           error: 'CSRF check failed: untrusted request referer.',

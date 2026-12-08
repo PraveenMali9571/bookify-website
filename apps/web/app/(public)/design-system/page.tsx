@@ -416,7 +416,7 @@ export default function DesignSystemPage() {
           </ClayCard>
           <ClayCard className="rounded-[2rem]">
             <p className="mb-4 flex items-center gap-2 font-display text-xl font-semibold text-destructive">
-              <X className="h-5 w-5" /> Don't
+              <X className="h-5 w-5" /> Don&apos;t
             </p>
             <ul className="space-y-2 text-sm text-muted-foreground">
               {[

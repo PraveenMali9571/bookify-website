@@ -92,6 +92,8 @@ export function SiteHeader() {
     };
   }, [menu]);
 
+  const isAdminRoute = pathname?.startsWith('/admin');
+
   return (
     <>
       {/* Dimmed Backdrop Overlay (Popup overlay covering content behind navbar) */}
@@ -103,7 +105,12 @@ export function SiteHeader() {
         />
       )}
 
-      <header className="sticky top-0 z-50 px-3 sm:px-4 pt-3 sm:pt-4 print:hidden">
+      <header
+        className={cn(
+          'px-3 sm:px-4 pt-3 sm:pt-4 print:hidden',
+          isAdminRoute ? 'relative z-30' : 'sticky top-0 z-50'
+        )}
+      >
         {/* Relative container ensures popup positions directly beneath the pill without pushing page flow */}
         <div className="relative mx-auto max-w-7xl">
           {/* Top Navbar Pill - Soft 3D Inflated Clay Capsule */}

@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ClayButton } from '@/components/clay/clay';
+import { IndiaPostRetailCalculator } from '@/components/site/IndiaPostRetailCalculator';
 import { useLang } from '@/lib/i18n';
 import {
   RETAIL_TARIFF_METADATA,
@@ -118,6 +119,9 @@ export function RateChartClient() {
   const heightId = useId();
   const destId = useId();
   const serviceId = useId();
+
+  // Calculator Mode ('live' India Post API vs 'gazette' static reference)
+  const [calculatorMode, setCalculatorMode] = useState<'live' | 'gazette'>('live');
 
   // Calculator State (string inputs allow clean editing and explicit validation)
   const [actualWeightInput, setActualWeightInput] = useState<string>('1.5');
@@ -234,6 +238,34 @@ export function RateChartClient() {
           </p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCalculatorMode('live')}
+            className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+              calculatorMode === 'live'
+                ? 'bg-gold text-stone-950 shadow'
+                : 'bg-white/10 text-white/80 hover:bg-white/20'
+            }`}
+          >
+            {isHindi ? 'लाइव इंडिया पोस्ट API' : 'Live India Post API'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCalculatorMode('gazette')}
+            className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+              calculatorMode === 'gazette'
+                ? 'bg-gold text-stone-950 shadow'
+                : 'bg-white/10 text-white/80 hover:bg-white/20'
+            }`}
+          >
+            {isHindi ? 'राजपत्र स्लैब अनुमानक' : 'Gazette Slab Estimator'}
+          </button>
+        </div>
+
+        {calculatorMode === 'live' ? (
+          <IndiaPostRetailCalculator isHindi={isHindi} />
+        ) : (
         <div className="grid gap-8 lg:grid-cols-12 items-start">
           {/* Inputs Column */}
           <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
@@ -472,6 +504,7 @@ export function RateChartClient() {
             </p>
           </div>
         </div>
+        )}
       </section>
 
       {/* SECTION 1: SPEED POST PARCEL — RETAIL */}

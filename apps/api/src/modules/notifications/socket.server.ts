@@ -2,6 +2,7 @@ import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { ENV } from '../../config/env.js';
+import { corsOriginValidator } from '../../config/cors.js';
 import { UserRole, IAdminBookingUpdatedEvent } from '@bookify/shared-types';
 
 export const ADMIN_NOTIFICATIONS_ROOM = 'admin:notifications';
@@ -30,7 +31,7 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
 
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: [ENV.CORS_ORIGIN, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+      origin: corsOriginValidator,
       credentials: true,
     },
     transports: ['websocket', 'polling'],

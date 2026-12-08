@@ -6,13 +6,15 @@ import { ClayInput } from '@/components/ui/ClayInput';
 import { ClaySelect } from '@/components/ui/ClaySelect';
 import { ClayButton } from '@/components/ui/ClayButton';
 import { ClayBadge } from '@/components/ui/ClayBadge';
-import { ShipmentSlip } from '@/components/shipment/ShipmentSlip';
+import { PdfDocumentViewer } from '@/components/shipment/PdfDocumentViewer';
 import {
+  adminFetchSingleBookingPdfBlob,
   adminGetBookingById,
   adminUpdateBookingDetails,
   adminUpdateBookingPickup,
   adminUpdateBookingPayment,
 } from '@/lib/api';
+import { buildBookingPdfFilename, printPdfBytes, savePdfBytesToDevice } from '@/lib/pdfDeviceAdapter';
 import { volumetricWeightKg, chargeableWeightKg, whatsappLink } from '@/lib/shipping';
 
 /* =========================================================
@@ -689,7 +691,7 @@ export function PaymentActionModal({
 }
 
 /* =========================================================
-   4. PRINTABLE SLIP PREVIEW MODAL (REUSES ShipmentSlip)
+   4. PRINTABLE SLIP PREVIEW MODAL (ACTUAL PDF VIEWER)
    ========================================================= */
 export function PrintSlipPreviewModal({
   booking,
@@ -698,6 +700,36 @@ export function PrintSlipPreviewModal({
   booking: any;
   onClose: () => void;
 }) {
+  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(true);
+  const [pdfError, setPdfError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    setPdfLoading(true);
+    setPdfError('');
+    setPdfBytes(null);
+
+    const token =
+      typeof window !== 'undefined' ? localStorage.getItem('bookify_admin_token') || '' : '';
+
+    adminFetchSingleBookingPdfBlob(token, booking.bookingId)
+      .then(async (blob) => {
+        if (cancelled) return;
+        setPdfBytes(new Uint8Array(await blob.arrayBuffer()));
+      })
+      .catch((err: any) => {
+        if (!cancelled) setPdfError(err?.message || 'Failed to load shipment PDF.');
+      })
+      .finally(() => {
+        if (!cancelled) setPdfLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [booking.bookingId]);
+
   return (
     <ClayModal
       isOpen={true}
@@ -707,11 +739,30 @@ export function PrintSlipPreviewModal({
     >
       <div className="space-y-4 max-h-[80vh] overflow-y-auto">
         <div className="flex justify-end gap-2 print:hidden">
-          <ClayButton variant="primary" size="sm" onClick={() => window.print()}>
+          {pdfBytes && (
+            <ClayButton
+              variant="outline"
+              size="sm"
+              onClick={() => void savePdfBytesToDevice(pdfBytes, buildBookingPdfFilename(booking.bookingId))}
+            >
+              Save PDF
+            </ClayButton>
+          )}
+          <ClayButton
+            variant="primary"
+            size="sm"
+            disabled={!pdfBytes}
+            onClick={() => pdfBytes && void printPdfBytes(pdfBytes)}
+          >
             Print Slip
           </ClayButton>
         </div>
-        <ShipmentSlip booking={booking} />
+        <PdfDocumentViewer
+          pdfBytes={pdfBytes}
+          loading={pdfLoading}
+          error={pdfError}
+          title={booking.bookingId}
+        />
       </div>
     </ClayModal>
   );

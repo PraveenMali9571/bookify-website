@@ -25,6 +25,9 @@ yarn-error.log*
 .vscode/
 .idea/
 
+# Local archive for agent-generated docs, audits, and test files
+.local-archive/
+
 # Tests
 tests/
 __tests__/

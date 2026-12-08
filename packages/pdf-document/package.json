@@ -1,0 +1,36 @@
+{
+  "name": "@bookify/pdf-document",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shared environment-independent @react-pdf/renderer shipment slip document & data contract for Bookify",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./contract": {
+      "types": "./dist/dataContract.d.ts",
+      "import": "./dist/dataContract.js",
+      "default": "./dist/dataContract.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@bookify/shared-types": "workspace:*",
+    "@react-pdf/renderer": "^4.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

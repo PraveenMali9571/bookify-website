@@ -473,7 +473,18 @@ export class BookingController {
 
     try {
       const dateKey = req.query.date as string | undefined;
-      const { buffer, fileName } = await bookingService.exportCustomerBookingsPdf(req.customer.id, dateKey);
+      const rawIds = typeof req.query.ids === 'string' ? req.query.ids : '';
+      const bookingIds = rawIds
+        ? rawIds
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : undefined;
+      const { buffer, fileName } = await bookingService.exportCustomerBookingsPdf(
+        req.customer.id,
+        dateKey,
+        bookingIds
+      );
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
@@ -481,7 +492,9 @@ export class BookingController {
       res.setHeader('Cache-Control', 'private, no-store');
       res.status(200).send(buffer);
     } catch (err: any) {
-      sendError(res, err.message || 'Failed to generate bulk shipment PDF', 400);
+      const msg = err.message || 'Failed to generate bulk shipment PDF';
+      const status = msg.includes('access denied') || msg.includes('not found') ? 403 : 400;
+      sendError(res, msg, status);
     }
   }
 }

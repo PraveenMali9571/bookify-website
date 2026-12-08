@@ -25,6 +25,13 @@ export const ENV = {
   GOOGLE_SHEETS_STATUS_HISTORY_TAB:
     process.env.GOOGLE_SHEETS_STATUS_HISTORY_TAB || 'Status History',
   ENABLE_INDIA_POST_INTEGRATION: process.env.ENABLE_INDIA_POST_INTEGRATION === 'true',
+  INDIA_POST_BASE_URL:
+    (process.env.INDIA_POST_BASE_URL || 'https://test.cept.gov.in/beextcustomer').replace(/\/+$/, ''),
+  INDIA_POST_USERNAME: process.env.INDIA_POST_USERNAME || '',
+  INDIA_POST_PASSWORD: process.env.INDIA_POST_PASSWORD || '',
+  INDIA_POST_TIMEOUT_MS: process.env.INDIA_POST_TIMEOUT_MS
+    ? parseInt(process.env.INDIA_POST_TIMEOUT_MS, 10)
+    : 10000,
   ENABLE_RAILWAY_INTEGRATION: process.env.ENABLE_RAILWAY_INTEGRATION === 'true',
   SUPPORT_PHONE_1: process.env.SUPPORT_PHONE_1 || '+919571612594',
   SUPPORT_PHONE_2: process.env.SUPPORT_PHONE_2 || '+919166882968',

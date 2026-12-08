@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { LogOut } from 'lucide-react';
+import { LogOut, LayoutDashboard, PackagePlus, ClipboardList, Truck, Copy, Check } from 'lucide-react';
 import { customerGetProfile, customerLogout } from '@/lib/api';
+import { pdfCache } from '@/lib/pdfCache';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 
@@ -41,6 +42,10 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
         if (!isMounted) return;
         if (res?.data) {
           setCurrentCustomer(res.data);
+          const cid = res.data.id || res.data._id;
+          if (cid) {
+            void pdfCache.setActiveCustomer(String(cid));
+          }
           try {
             localStorage.setItem('bookify_customer_data', JSON.stringify(res.data));
           } catch {}
@@ -56,10 +61,14 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'bookify_customer_data') {
         if (!e.newValue) {
+          void pdfCache.invalidateOnLogout();
           router.push('/customer/login');
         } else {
           try {
-            setCurrentCustomer(JSON.parse(e.newValue));
+            const parsed = JSON.parse(e.newValue);
+            setCurrentCustomer(parsed);
+            const cid = parsed?.id || parsed?._id;
+            if (cid) void pdfCache.setActiveCustomer(String(cid));
           } catch {}
         }
       }
@@ -89,35 +98,48 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
     return <>{children}</>;
   }
 
+  const isHi = language === 'hi';
+
   const navLinks = [
     {
       href: '/customer/dashboard',
-      label: language === 'hi' ? '📊 डैशबोर्ड' : '📊 Dashboard',
-      mobileLabel: language === 'hi' ? '📊 डैशबोर्ड' : '📊 Dashboard',
+      label: isHi ? 'डैशबोर्ड' : 'Dashboard',
+      mobileLabel: isHi ? 'डैशबोर्ड' : 'Dashboard',
+      icon: <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />,
     },
     {
       href: '/customer/book',
-      label: language === 'hi' ? '📦 पार्सल बुक करें' : '📦 Book Parcel',
-      mobileLabel: language === 'hi' ? '📦 पार्सल बुक' : '📦 Book Parcel',
+      label: isHi ? 'पार्सल बुक करें' : 'Book Parcel',
+      mobileLabel: isHi ? 'पार्सल बुक' : 'Book Parcel',
+      icon: <PackagePlus className="w-3.5 h-3.5 shrink-0" />,
     },
     {
       href: '/customer/bookings',
-      label: language === 'hi' ? '📋 दैनिक रजिस्टर एवं इतिहास' : '📋 Daily Register & History',
-      mobileLabel: language === 'hi' ? '📋 दैनिक रजिस्टर' : '📋 Daily Register',
+      label: isHi ? 'दैनिक रजिस्टर' : 'Daily Register',
+      mobileLabel: isHi ? 'रजिस्टर' : 'Register',
+      icon: <ClipboardList className="w-3.5 h-3.5 shrink-0" />,
+    },
+    {
+      href: '/customer/tracking',
+      label: isHi ? 'ट्रैकिंग' : 'Tracking',
+      mobileLabel: isHi ? 'ट्रैक' : 'Tracking',
+      icon: <Truck className="w-3.5 h-3.5 shrink-0" />,
     },
   ];
 
   return (
     <div className="min-h-screen bg-bookify-cream text-bookify-brown">
-      {/* Top Customer Header */}
-      <header className="bg-bookify-brown text-bookify-cream border-b-2 border-bookify-gold px-3.5 sm:px-6 py-2.5 sm:py-3 shadow-md print:hidden">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          {/* Welcome Heading & Customer ID */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3">
-            <h1 className="text-base sm:text-xl font-black text-white font-serif tracking-tight leading-snug">
-              {language === 'hi' ? 'स्वागत है' : 'Welcome back'},{' '}
+      {/* Compact Aligned Customer Header */}
+      <header className="bg-bookify-brown text-bookify-cream border-b-2 border-bookify-gold shadow-sm print:hidden">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+          {/* Customer Name & Copyable Login ID */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <h1 className="text-sm sm:text-base font-black text-white font-serif tracking-tight leading-snug truncate">
+              <span className="hidden sm:inline text-stone-300 font-sans font-semibold text-xs mr-1.5">
+                {isHi ? 'स्वागत है,' : 'Welcome,'}
+              </span>
               <span className="text-bookify-gold">
-                {currentCustomer?.fullName || (language === 'hi' ? 'ग्राहक' : 'Customer')}
+                {currentCustomer?.fullName || (isHi ? 'ग्राहक' : 'Customer')}
               </span>
             </h1>
 
@@ -126,58 +148,72 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
               <button
                 type="button"
                 onClick={() => copyId(currentCustomer.loginId || currentCustomer.customerId)}
-                className="font-mono text-xs sm:text-sm font-bold text-bookify-gold hover:text-amber-300 transition-colors cursor-pointer tracking-wider text-left self-start sm:self-center sm:border-l sm:border-white/25 sm:pl-3"
-                title="Click to copy Login ID"
+                className="inline-flex items-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-bookify-gold hover:text-amber-300 transition-colors cursor-pointer tracking-wider bg-white/10 border border-white/15 px-2 py-0.5 rounded-md shrink-0"
+                title={isHi ? 'लॉगिन आईडी कॉपी करें' : 'Click to copy Login ID'}
+                aria-label={isHi ? 'लॉगिन आईडी कॉपी करें' : 'Copy Login ID'}
               >
                 {copiedId ? (
-                  <span className="text-emerald-400 font-bold">{language === 'hi' ? 'कॉपी हो गया! ✓' : 'Copied! ✓'}</span>
+                  <>
+                    <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                    <span className="text-emerald-400 font-bold">{isHi ? 'कॉपी' : 'Copied'}</span>
+                  </>
                 ) : (
-                  <span>{currentCustomer.loginId || currentCustomer.customerId}</span>
+                  <>
+                    <span>{currentCustomer.loginId || currentCustomer.customerId}</span>
+                    <Copy className="w-3 h-3 opacity-75 shrink-0" />
+                  </>
                 )}
               </button>
             )}
           </div>
 
           {/* Right Side: Language Switcher & Sign Out */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <LanguageSwitcher />
             <button
               type="button"
               onClick={handleLogout}
-              className="p-2 rounded-xl bg-white/10 hover:bg-red-950/80 active:scale-95 text-stone-200 hover:text-white border border-white/20 transition-all cursor-pointer shrink-0"
-              title={language === 'hi' ? 'साइन आउट' : 'Sign Out'}
-              aria-label="Sign Out"
+              className="min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-red-950/80 active:scale-95 text-bookify-cream hover:text-white border border-white/20 transition-all cursor-pointer shrink-0 inline-flex items-center gap-1.5 text-xs font-bold"
+              title={isHi ? 'साइन आउट' : 'Sign Out'}
+              aria-label={isHi ? 'साइन आउट' : 'Sign Out'}
             >
-              <LogOut className="h-4 w-4 text-bookify-gold shrink-0" />
+              <LogOut className="h-3.5 w-3.5 text-bookify-gold shrink-0" />
+              <span className="hidden sm:inline">{isHi ? 'साइन आउट' : 'Sign Out'}</span>
             </button>
           </div>
         </div>
+
+        {/* Subnavigation Bar - Aligned to max-w-[1600px] */}
+        <nav
+          aria-label="Customer navigation"
+          className="bg-bookify-cream-light border-t border-amber-200/80 text-bookify-brown"
+        >
+          <div className="max-w-[1600px] mx-auto px-2.5 sm:px-5 py-1.5 grid grid-cols-3 sm:flex sm:items-center gap-1.5 text-xs font-bold">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`min-h-[36px] py-1.5 px-2 sm:px-3.5 rounded-lg transition-colors text-center flex items-center justify-center gap-1.5 whitespace-nowrap text-[11px] min-[390px]:text-xs ${
+                    isActive
+                      ? 'bg-bookify-maroon text-white shadow-xs'
+                      : 'text-stone-700 hover:text-bookify-maroon hover:bg-amber-100/80'
+                  }`}
+                >
+                  {link.icon}
+                  <span className="hidden sm:inline">{link.label}</span>
+                  <span className="sm:hidden truncate">{link.mobileLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
       </header>
 
-      {/* Subnavigation Bar - All 3 buttons in ONE single line with existing color theme */}
-      <div className="bg-bookify-cream-light border-b border-amber-200 px-2 sm:px-6 py-2 print:hidden">
-        <div className="max-w-7xl mx-auto grid grid-cols-3 gap-1.5 sm:gap-3 text-xs sm:text-sm font-semibold">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`py-1.5 px-1 sm:px-3 rounded-full transition-all text-center flex items-center justify-center whitespace-nowrap text-[11px] min-[390px]:text-xs sm:text-sm ${
-                  isActive
-                    ? 'bg-bookify-maroon text-white shadow-sm font-bold'
-                    : 'text-stone-700 hover:text-bookify-maroon hover:bg-amber-100'
-                }`}
-              >
-                <span className="hidden sm:inline">{link.label}</span>
-                <span className="sm:hidden">{link.mobileLabel}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      <main className="p-3 sm:p-6 max-w-7xl mx-auto print:p-0 print:max-w-none">{children}</main>
+      <main className="px-2.5 py-3 sm:px-5 sm:py-4 max-w-[1600px] mx-auto print:p-0 print:max-w-none">
+        {children}
+      </main>
     </div>
   );
 }

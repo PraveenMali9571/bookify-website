@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ClayTable } from '../../../components/ui/ClayTable';
 import { ClayBadge } from '../../../components/ui/ClayBadge';
 import { ClayButton } from '../../../components/ui/ClayButton';
 import { ClayModal } from '../../../components/ui/ClayModal';
 import { ClayInput } from '../../../components/ui/ClayInput';
 import { ClayCard } from '../../../components/ui/ClayCard';
+import { ClayStatCard } from '../../../components/ui/ClayStatCard';
+import { CompactFilterBar } from '../../../components/admin/bookings/CompactFilterBar';
 import {
   adminGetCustomers,
   adminApproveCustomer,
@@ -14,12 +16,17 @@ import {
   adminSuspendCustomer,
 } from '../../../lib/api';
 import { whatsappLink } from '../../../lib/shipping';
+import { Users, CheckCircle2, Clock, Ban, XCircle, ListFilter, Eye } from 'lucide-react';
 
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchDebounced, setSearchDebounced] = useState('');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Selected customer for viewing details
   const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
@@ -45,7 +52,15 @@ export default function AdminCustomersPage() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [fetchError, setFetchError] = useState('');
 
-  const fetchCustomersList = () => {
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearchDebounced(searchTerm);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+
+  const fetchCustomersList = useCallback(() => {
     const token = localStorage.getItem('bookify_admin_token') || '';
     if (!token) {
       setFetchError('Admin session token missing. Please sign out and log in again.');
@@ -57,19 +72,25 @@ export default function AdminCustomersPage() {
     setFetchError('');
     adminGetCustomers(token, {
       status: statusFilter || undefined,
-      search: searchTerm || undefined,
+      search: searchDebounced || undefined,
+      page,
+      limit: 20,
     })
-      .then((res) => setCustomers(res.data?.items || []))
+      .then((res) => {
+        setCustomers(res.data?.items || []);
+        setTotal(res.data?.total || 0);
+        setTotalPages(res.data?.totalPages || 1);
+      })
       .catch((err) => {
         setFetchError(err?.message || 'Failed to load customers from API.');
         setCustomers([]);
       })
       .finally(() => setLoading(false));
-  };
+  }, [statusFilter, searchDebounced, page]);
 
   useEffect(() => {
     fetchCustomersList();
-  }, [statusFilter]);
+  }, [fetchCustomersList]);
 
   useEffect(() => {
     const handleLiveCustomerUpdate = () => {
@@ -77,12 +98,7 @@ export default function AdminCustomersPage() {
     };
     window.addEventListener('bookify:admin-customer-updated', handleLiveCustomerUpdate);
     return () => window.removeEventListener('bookify:admin-customer-updated', handleLiveCustomerUpdate);
-  }, [statusFilter, searchTerm]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    fetchCustomersList();
-  };
+  }, [fetchCustomersList]);
 
   const handleApprove = async () => {
     if (!approveModalCustomer) return;
@@ -171,149 +187,275 @@ export default function AdminCustomersPage() {
     }
   };
 
+  const pageApproved = customers.filter((c) => c.status === 'APPROVED').length;
+  const pagePending = customers.filter((c) => c.status === 'PENDING_APPROVAL').length;
+  const pageSuspended = customers.filter((c) => c.status === 'SUSPENDED').length;
+  const pageRejected = customers.filter((c) => c.status === 'REJECTED').length;
+
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col items-center justify-between gap-4 text-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-black text-bookify-maroon font-serif text-center">
-            Customer Registration & Approval Desk
-          </h1>
-          <p className="text-xs text-stone-600 mt-0.5 text-center">
-            Verify customer identity, approve accounts, generate Customer IDs, and dispatch credentials.
-          </p>
-        </div>
-
-        {/* Filter & Search */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs font-semibold px-3 py-2 rounded-xl bg-white border border-amber-200 text-stone-700 shadow-sm focus:outline-none focus:ring-1 focus:ring-bookify-maroon"
-          >
-            <option value="">All Statuses</option>
-            <option value="PENDING_APPROVAL">Pending Approval</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="SUSPENDED">Suspended</option>
-          </select>
-
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-1">
-            <input
-              type="text"
-              placeholder="Search name, mobile, ID..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="text-xs px-3 py-2 rounded-xl bg-white border border-amber-200 text-stone-700 w-44 sm:w-56 focus:outline-none focus:ring-1 focus:ring-bookify-maroon"
-            />
-            <ClayButton variant="primary" size="sm" type="submit">
-              Search
-            </ClayButton>
-            <ClayButton variant="outline" size="sm" type="button" onClick={fetchCustomersList}>
-              Refresh
-            </ClayButton>
-          </form>
-        </div>
+    <div className="space-y-3">
+      {/* Compact Page Header */}
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-xl font-black text-bookify-maroon font-serif">
+          Customers
+        </h1>
       </div>
 
+      {/* Compact Top KPIs: 3-col mobile, 5-col desktop */}
+      <div className="grid grid-cols-3 lg:grid-cols-5 gap-2">
+        <ClayStatCard compact icon={<Users />} title="Total Matched" value={total} />
+        <ClayStatCard compact icon={<CheckCircle2 />} title="Approved (Pg)" value={pageApproved} />
+        <ClayStatCard compact icon={<Clock />} title="Pending (Pg)" value={pagePending} />
+        <ClayStatCard compact icon={<Ban />} title="Suspended (Pg)" value={pageSuspended} />
+        <ClayStatCard compact icon={<XCircle />} title="Rejected (Pg)" value={pageRejected} />
+      </div>
+
+      {/* Persistent Icon-Based Filter Toolbar */}
+      <CompactFilterBar
+        searchValue={searchTerm}
+        searchPlaceholder="Name, Mobile, BK-CUS, Login ID..."
+        onSearchChange={setSearchTerm}
+        onRefresh={fetchCustomersList}
+        onResetAll={() => {
+          setSearchTerm('');
+          setStatusFilter('');
+          setPage(1);
+        }}
+        filters={[
+          {
+            id: 'customerStatus',
+            label: 'Status',
+            value: statusFilter,
+            defaultValue: '',
+            icon: <ListFilter />,
+            onChange: (val) => {
+              setStatusFilter(val);
+              setPage(1);
+            },
+            options: [
+              { value: '', label: 'All Statuses' },
+              { value: 'PENDING_APPROVAL', label: 'Pending Approval' },
+              { value: 'APPROVED', label: 'Approved' },
+              { value: 'REJECTED', label: 'Rejected' },
+              { value: 'SUSPENDED', label: 'Suspended' },
+            ],
+          },
+        ]}
+      />
+
       {fetchError && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold text-center">
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold">
           {fetchError}
         </div>
       )}
 
-      {/* Main Customers Table */}
-      <ClayTable
-        headers={[
-          'Customer ID',
-          'Full Name',
-          'Mobile',
-          'City / State',
-          'PIN Code',
-          'Registered On',
-          'Status',
-          'Actions',
-        ]}
-      >
-        {loading ? (
-          <tr>
-            <td colSpan={8} className="text-center py-10 text-stone-500 font-semibold text-xs">
-              Loading customers...
-            </td>
-          </tr>
-        ) : customers.length === 0 ? (
-          <tr>
-            <td colSpan={8} className="text-center py-10 text-stone-500 text-xs">
-              No customer records found matching filter criteria.
-            </td>
-          </tr>
-        ) : (
-          customers.map((c) => (
-            <tr key={c._id} className="hover:bg-amber-50/50 transition-colors">
-              <td className="px-5 py-3.5 font-mono font-bold text-xs text-bookify-maroon whitespace-nowrap">
-                <div>{c.loginId || c.customerId || <span className="text-stone-400 italic font-sans font-normal">Pending</span>}</div>
-                {c.loginId && c.customerId && (
-                  <div className="text-[10px] text-stone-500 font-normal">{c.customerId}</div>
-                )}
-              </td>
-              <td className="px-5 py-3.5 font-semibold text-xs text-stone-800">
-                {c.fullName}
-              </td>
-              <td className="px-5 py-3.5 font-mono text-xs text-stone-700">
-                {c.mobile}
-              </td>
-              <td className="px-5 py-3.5 text-xs text-stone-600">
-                {c.registeredAddress?.city}, {c.registeredAddress?.state}
-              </td>
-              <td className="px-5 py-3.5 font-mono text-xs text-stone-600">
-                {c.registeredAddress?.pincode}
-              </td>
-              <td className="px-5 py-3.5 text-xs text-stone-500 whitespace-nowrap">
-                {c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN') : '—'}
-              </td>
-              <td className="px-5 py-3.5 whitespace-nowrap">
-                {getStatusBadge(c.status)}
-              </td>
-              <td className="px-5 py-3.5 whitespace-nowrap">
-                <div className="flex items-center space-x-1.5">
-                  <button
-                    onClick={() => setSelectedCustomer(c)}
-                    className="px-2.5 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-900 hover:bg-amber-200 transition-colors"
-                  >
-                    View
-                  </button>
-
-                  {c.status === 'PENDING_APPROVAL' && (
-                    <>
-                      <button
-                        onClick={() => setApproveModalCustomer(c)}
-                        className="px-2.5 py-1 text-xs font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
-                      >
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => setRejectModalCustomer(c)}
-                        className="px-2.5 py-1 text-xs font-semibold rounded bg-red-600 text-white hover:bg-red-700 transition-colors"
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-
-                  {c.status === 'APPROVED' && (
-                    <button
-                      onClick={() => setSuspendModalCustomer(c)}
-                      className="px-2.5 py-1 text-xs font-semibold rounded bg-stone-200 text-stone-800 hover:bg-stone-300 transition-colors"
-                    >
-                      Suspend
-                    </button>
-                  )}
-                </div>
+      {/* Desktop Customers Table */}
+      <div className="hidden md:block">
+        <ClayTable
+          headers={[
+            'Customer ID',
+            'Full Name',
+            'Mobile',
+            'City / State',
+            'PIN',
+            'Registered',
+            'Status',
+            'Actions',
+          ]}
+        >
+          {loading ? (
+            <tr>
+              <td colSpan={8} className="text-center py-8 text-stone-500 font-semibold text-xs">
+                Loading customers...
               </td>
             </tr>
-          ))
+          ) : customers.length === 0 ? (
+            <tr>
+              <td colSpan={8} className="text-center py-8 text-stone-500 text-xs">
+                No customer records match filter criteria.
+              </td>
+            </tr>
+          ) : (
+            customers.map((c) => (
+              <tr key={c._id} className="hover:bg-amber-50/50 transition-colors text-left">
+                <td className="px-3 py-2 font-mono font-bold text-xs text-bookify-maroon whitespace-nowrap">
+                  <div>{c.loginId || c.customerId || <span className="text-stone-400 italic font-sans font-normal">Pending</span>}</div>
+                  {c.loginId && c.customerId && (
+                    <div className="text-[10px] text-stone-500 font-normal">{c.customerId}</div>
+                  )}
+                </td>
+                <td className="px-3 py-2 font-semibold text-xs text-stone-800">
+                  {c.fullName}
+                </td>
+                <td className="px-3 py-2 font-mono text-xs text-stone-700 whitespace-nowrap">
+                  {c.mobile}
+                </td>
+                <td className="px-3 py-2 text-xs text-stone-600">
+                  {c.registeredAddress?.city}, {c.registeredAddress?.state}
+                </td>
+                <td className="px-3 py-2 font-mono text-xs text-stone-600 whitespace-nowrap">
+                  {c.registeredAddress?.pincode}
+                </td>
+                <td className="px-3 py-2 text-xs text-stone-500 whitespace-nowrap">
+                  {c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN') : '—'}
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap">
+                  {getStatusBadge(c.status)}
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCustomer(c)}
+                      aria-label={`View ${c.fullName}`}
+                      className="px-2 py-1 text-xs font-semibold rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 transition-colors inline-flex items-center gap-1"
+                    >
+                      <Eye className="w-3 h-3" />
+                      <span>View</span>
+                    </button>
+
+                    {c.status === 'PENDING_APPROVAL' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setApproveModalCustomer(c)}
+                          className="px-2 py-1 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition-colors"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRejectModalCustomer(c)}
+                          className="px-2 py-1 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+
+                    {c.status === 'APPROVED' && (
+                      <button
+                        type="button"
+                        onClick={() => setSuspendModalCustomer(c)}
+                        className="px-2 py-1 text-xs font-semibold rounded-lg bg-stone-200 text-stone-800 hover:bg-stone-300 transition-colors"
+                      >
+                        Suspend
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
+        </ClayTable>
+      </div>
+
+      {/* Mobile Responsive Customer Card Grid (2-col on >= sm, 1-col on narrow mobile) */}
+      <div className="md:hidden">
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-32 rounded-clay bg-white/80 border border-amber-200 animate-pulse" />
+            ))}
+          </div>
+        ) : customers.length === 0 ? (
+          <ClayCard variant="flat" className="!p-6 text-center text-xs text-stone-500">
+            No customer records match filter criteria.
+          </ClayCard>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {customers.map((c) => (
+              <ClayCard key={c._id} variant="flat" className="!p-3 space-y-2 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-black text-bookify-maroon truncate">{c.fullName}</h3>
+                    <p className="font-mono text-[11px] text-stone-500 truncate">
+                      {c.loginId || c.customerId || 'Pending ID'}
+                    </p>
+                  </div>
+                  {getStatusBadge(c.status)}
+                </div>
+
+                <div className="bg-bookify-cream/60 rounded-lg px-2.5 py-1.5 border border-amber-100 space-y-0.5 text-[11px]">
+                  <p className="font-mono font-semibold text-stone-700">{c.mobile}</p>
+                  <p className="text-stone-600 truncate">
+                    {c.registeredAddress?.city}, {c.registeredAddress?.state} - {c.registeredAddress?.pincode}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-amber-100">
+                  <span className="text-[10px] text-stone-400">
+                    {c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN') : '—'}
+                  </span>
+                  <div className="flex flex-wrap gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCustomer(c)}
+                      className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-100 text-amber-900"
+                    >
+                      View
+                    </button>
+                    {c.status === 'PENDING_APPROVAL' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setApproveModalCustomer(c)}
+                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRejectModalCustomer(c)}
+                          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    {c.status === 'APPROVED' && (
+                      <button
+                        type="button"
+                        onClick={() => setSuspendModalCustomer(c)}
+                        className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-200 text-stone-800"
+                      >
+                        Suspend
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </ClayCard>
+            ))}
+          </div>
         )}
-      </ClayTable>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-1 text-xs text-stone-600">
+          <span>
+            Page <strong>{page}</strong> / <strong>{totalPages}</strong> ({total})
+          </span>
+          <div className="flex items-center gap-1.5">
+            <ClayButton
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
+              Prev
+            </ClayButton>
+            <ClayButton
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </ClayButton>
+          </div>
+        </div>
+      )}
 
       {/* MODAL 1: View Customer Full Details */}
       <ClayModal
@@ -496,7 +638,7 @@ export default function AdminCustomersPage() {
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
               <p className="font-bold text-bookify-maroon">Send to Customer via WhatsApp</p>
               <p className="text-stone-600">
-                Click below to open a pre-filled WhatsApp message directly to the customer's mobile number:
+                Click below to open a pre-filled WhatsApp message directly to the customer&apos;s mobile number:
               </p>
               <ClayButton
                 variant="gold"

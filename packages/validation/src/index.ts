@@ -444,5 +444,59 @@ export const AdminCustomFieldDefinitionUpdateSchema = CustomFieldDefinitionSchem
   key: true,
 });
 
+// =========================================================================
+// INDIA POST INTEGRATION VALIDATION SCHEMAS
+// =========================================================================
+
+export const IndiaPostRetailServiceSchema = z.enum([
+  'DOMESTIC_LETTER',
+  'DOMESTIC_PARCEL',
+  'SPEED_POST',
+]);
+
+export const IndiaPostRetailTariffRequestSchema = z.object({
+  service: IndiaPostRetailServiceSchema,
+  weightGrams: z
+    .number()
+    .int('Weight must be a whole number in grams')
+    .min(1, 'Weight must be at least 1 gram')
+    .max(35000, 'Weight cannot exceed 35,000 grams'),
+  sourcePincode: z.string().trim().regex(IndianPincodeRegex, 'Valid 6-digit source PIN required'),
+  destinationPincode: z
+    .string()
+    .trim()
+    .regex(IndianPincodeRegex, 'Valid 6-digit destination PIN required'),
+  lengthCm: z.number().min(0).max(150).optional(),
+  widthCm: z.number().min(0).max(150).optional(),
+  heightCm: z.number().min(0).max(150).optional(),
+  insuranceValue: z.number().min(0).max(1000000).optional(),
+  pod: z.boolean().optional(),
+});
+
+export const IndiaPostBusinessTariffRequestSchema = z.object({
+  service: z.literal('BUSINESS_PARCEL').default('BUSINESS_PARCEL'),
+  weightGrams: z
+    .number()
+    .int('Weight must be a whole number in grams')
+    .min(1, 'Weight must be at least 1 gram')
+    .max(35000, 'Weight cannot exceed 35,000 grams'),
+  sourcePincode: z.string().trim().regex(IndianPincodeRegex, 'Valid 6-digit source PIN required'),
+  destinationPincode: z
+    .string()
+    .trim()
+    .regex(IndianPincodeRegex, 'Valid 6-digit destination PIN required'),
+  lengthCm: z.number().min(0).max(150).optional(),
+  widthCm: z.number().min(0).max(150).optional(),
+  heightCm: z.number().min(0).max(150).optional(),
+  insuranceValue: z.number().min(0).max(1000000).optional(),
+});
+
+export const IndiaPostBulkTrackingRequestSchema = z.object({
+  articles: z
+    .array(z.string().trim().min(1))
+    .min(1, 'At least 1 consignment number is required')
+    .max(500, 'Maximum 500 consignment numbers allowed per request'),
+});
+
 
 

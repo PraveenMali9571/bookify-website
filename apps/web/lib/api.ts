@@ -42,16 +42,37 @@ async function fetcher(endpoint: string, options: RequestInit = {}, isRetry = fa
     ...(options.headers as Record<string, string>),
   };
 
-  const response = await fetch(url, {
-    ...options,
-    credentials: 'include',
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      credentials: 'include',
+      headers,
+    });
+  } catch {
+    throw new Error(
+      `Unable to reach the Bookify API server (${API_BASE_URL}). Please ensure the backend server is running and accessible.`
+    );
+  }
 
-  const data = await response.json().catch(() => null);
+  const rawText = await response.text().catch(() => '');
+  let data: any = null;
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = null;
+    }
+  }
 
   if (!response.ok) {
-    const errorMsg = data?.error || data?.message || `Request failed with status ${response.status}`;
+    const plainFallback =
+      rawText && !rawText.trim().startsWith('<') ? rawText.trim().slice(0, 300) : '';
+    const errorMsg =
+      data?.error ||
+      data?.message ||
+      plainFallback ||
+      `Request failed with status ${response.status}`;
 
     // Handle 401 Unauthorized
     if (response.status === 401 && typeof window !== 'undefined') {
@@ -81,6 +102,9 @@ async function fetcher(endpoint: string, options: RequestInit = {}, isRetry = fa
           path !== '/customer/register' &&
           path !== '/customer/setup-password'
         ) {
+          import('./pdfCache')
+            .then(({ pdfCache }) => pdfCache.invalidateOnLogout())
+            .catch(() => {});
           localStorage.removeItem('bookify_customer_data');
           window.location.replace('/customer/login');
         }
@@ -525,10 +549,19 @@ export async function customerSetupPassword(payload: { token: string; password: 
 }
 
 export async function customerLogin(credentials: { identifier: string; password: string }) {
-  return fetcher('/customers/login', {
+  const res = await fetcher('/customers/login', {
     method: 'POST',
     body: JSON.stringify(credentials),
   });
+  if (typeof window !== 'undefined' && res?.data) {
+    const cid = res.data.id || res.data._id;
+    if (cid) {
+      import('./pdfCache')
+        .then(({ pdfCache }) => pdfCache.setActiveCustomer(String(cid)))
+        .catch(() => {});
+    }
+  }
+  return res;
 }
 
 export async function customerRefreshToken() {
@@ -538,6 +571,16 @@ export async function customerRefreshToken() {
 }
 
 export async function customerLogout() {
+  let cachedCustomerId: string | undefined;
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = localStorage.getItem('bookify_customer_data');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        cachedCustomerId = parsed?.id || parsed?._id;
+      }
+    } catch {}
+  }
   try {
     await fetcher('/customers/logout', {
       method: 'POST',
@@ -546,6 +589,10 @@ export async function customerLogout() {
     // Ignore network error on logout
   } finally {
     if (typeof window !== 'undefined') {
+      try {
+        const { pdfCache } = await import('./pdfCache');
+        await pdfCache.invalidateOnLogout(cachedCustomerId);
+      } catch {}
       localStorage.removeItem('bookify_customer_data');
       window.location.replace('/customer/login');
     }
@@ -677,6 +724,137 @@ export function resolveApiAssetUrl(relativeOrAbsoluteUrl?: string): string {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
   const origin = apiUrl.replace(/\/api\/v1\/?$/, '');
   return `${origin}${relativeOrAbsoluteUrl.startsWith('/') ? '' : '/'}${relativeOrAbsoluteUrl}`;
+}
+
+// =========================================================================
+// INDIA POST TARIFF & CONSIGNMENT TRACKING APIs
+// =========================================================================
+
+export type IndiaPostRetailService = 'DOMESTIC_LETTER' | 'DOMESTIC_PARCEL' | 'SPEED_POST';
+
+export interface IndiaPostTariffQuote {
+  service: string;
+  rateTypeLabel: string;
+  productCode: string;
+  articleType?: string;
+  actualWeightGrams: number;
+  chargeableWeightGrams?: number;
+  volumetricWeightGrams?: number;
+  sourcePincode: string;
+  destinationPincode: string;
+  isLocal?: boolean;
+  distanceKm?: number;
+  baseTariff?: number;
+  vasChargesTotal?: number;
+  vasChargesBreakdown?: Record<string, number>;
+  insuranceCharges?: number;
+  podCharges?: number;
+  codCharges?: number;
+  cgst?: number;
+  sgst?: number;
+  igst?: number;
+  totalTax?: number;
+  finalAmount: number;
+  currency: string;
+  isDocument?: boolean;
+  deliveryType?: string;
+  timestamp?: string;
+}
+
+export interface IndiaPostTrackingEventDto {
+  date: string | null;
+  time: string | null;
+  office: string | null;
+  officeId: string | null;
+  event: string;
+  remarks: string | null;
+  rts: boolean;
+}
+
+export interface IndiaPostConsignmentTrackingDto {
+  articleNumber: string;
+  bookedAt: string | null;
+  bookedOn: string | null;
+  originPincode: string | null;
+  destinationPincode: string | null;
+  tariff: number | null;
+  articleType: string | null;
+  deliveryLocation: string | null;
+  deliveryConfirmedOn: string | null;
+  deliveryStatus: string;
+  hasRts: boolean;
+  events: IndiaPostTrackingEventDto[];
+}
+
+export interface IndiaPostBulkTrackingDto {
+  requestedCount: number;
+  validCount: number;
+  invalidArticles: string[];
+  duplicateCount: number;
+  results: IndiaPostConsignmentTrackingDto[];
+  missingArticles: string[];
+}
+
+export async function calculateIndiaPostRetailTariff(payload: {
+  service: IndiaPostRetailService;
+  weightGrams: number;
+  sourcePincode: string;
+  destinationPincode: string;
+  lengthCm?: number;
+  widthCm?: number;
+  heightCm?: number;
+  insuranceValue?: number;
+  pod?: boolean;
+}): Promise<{ success: boolean; data: IndiaPostTariffQuote }> {
+  return fetcher('/india-post/tariffs/retail', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminCalculateIndiaPostBusinessTariff(
+  token: string,
+  payload: {
+    weightGrams: number;
+    sourcePincode: string;
+    destinationPincode: string;
+    lengthCm?: number;
+    widthCm?: number;
+    heightCm?: number;
+    insuranceValue?: number;
+  }
+): Promise<{ success: boolean; data: IndiaPostTariffQuote }> {
+  return fetcher('/india-post/tariffs/business', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ service: 'BUSINESS_PARCEL', ...payload }),
+  });
+}
+
+export async function customerTrackConsignment(
+  articleNumber: string
+): Promise<{ success: boolean; data: IndiaPostConsignmentTrackingDto }> {
+  return fetcher(`/tracking/customer/${encodeURIComponent(articleNumber.trim().toUpperCase())}`);
+}
+
+export async function adminTrackConsignment(
+  token: string,
+  articleNumber: string
+): Promise<{ success: boolean; data: IndiaPostConsignmentTrackingDto }> {
+  return fetcher(`/tracking/admin/${encodeURIComponent(articleNumber.trim().toUpperCase())}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function adminBulkTrackConsignments(
+  token: string,
+  articles: string[]
+): Promise<{ success: boolean; data: IndiaPostBulkTrackingDto }> {
+  return fetcher('/tracking/admin/bulk', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ articles }),
+  });
 }
 
 

@@ -292,7 +292,9 @@ export class BookingService {
       updated.pdfStatus = 'PENDING';
       await BookingModel.findByIdAndUpdate(updated._id, { pdfStatus: 'PENDING' });
       setImmediate(() => {
-        void pdfService.processBookingPdf(updated);
+        if (process.env.ENABLE_ROUTINE_SERVER_PDF === 'true') {
+          void pdfService.processBookingPdf(updated);
+        }
         void this.syncCustomerDailyExcel(String(updated.customerId), updated.dateKey!);
       });
     }
@@ -522,11 +524,13 @@ export class BookingService {
       });
     }
 
-    // Trigger durable async PDF generation, Excel persistence, and Google Sheets sync
+    // Trigger durable async Excel persistence, Google Sheets sync, and optional routine server PDF (disabled by default post-P12)
     // Skip detached background timers when running mocked unit tests without a real MongoDB socket
     if (!isDbConnected || Boolean(mongoose.connection.db)) {
       setImmediate(() => {
-        void pdfService.processBookingPdf(saved).catch(() => {});
+        if (process.env.ENABLE_ROUTINE_SERVER_PDF === 'true') {
+          void pdfService.processBookingPdf(saved).catch(() => {});
+        }
         void this.syncCustomerDailyExcel(customer.id, dateKey).catch(() => {});
         void sheetsService
           .queueSyncJob({
@@ -788,13 +792,41 @@ export class BookingService {
   /**
    * IDOR-isolated Bulk PDF export (4 compact slips per A4 page)
    */
-  async exportCustomerBookingsPdf(customerId: string, dateKey?: string): Promise<{ buffer: Buffer; fileName: string }> {
+  async exportCustomerBookingsPdf(
+    customerId: string,
+    dateKey?: string,
+    bookingIds?: string[]
+  ): Promise<{ buffer: Buffer; fileName: string }> {
     const targetDate = dateKey || counterService.getIstDateKey();
     const { items } = await this.getCustomerTodayBookings(customerId, targetDate);
-    if (!items || items.length === 0) {
+    let selected = items || [];
+    if (Array.isArray(bookingIds) && bookingIds.length > 0) {
+      const uniqueIds = Array.from(new Set(bookingIds.map((id) => String(id).trim()).filter(Boolean)));
+      if (uniqueIds.length > 200) {
+        throw new Error('Batch PDF limit is 200 slips per request.');
+      }
+      const byId = new Map<string, any>();
+      for (const b of items || []) {
+        if (b?.bookingId) byId.set(String(b.bookingId), b);
+        if (b?._id) byId.set(String(b._id), b);
+      }
+      const ordered: any[] = [];
+      for (const reqId of uniqueIds) {
+        const found = byId.get(reqId) ?? (await this.getCustomerBookingById(customerId, reqId));
+        if (!found) {
+          throw new Error('One or more requested bookings were not found or access denied.');
+        }
+        ordered.push(found);
+      }
+      selected = ordered;
+    }
+    if (selected.length === 0) {
       throw new Error(`No bookings found for ${targetDate}`);
     }
-    const buffer = await pdfService.generateBulkShipmentSlipsPdf(items);
+    if (selected.length > 200) {
+      throw new Error('Batch PDF limit is 200 slips per request.');
+    }
+    const buffer = await pdfService.generateBulkShipmentSlipsPdf(selected);
     const fileName = `Bookify_Bulk_Slips_${targetDate}.pdf`;
     return { buffer, fileName };
   }

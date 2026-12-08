@@ -3,7 +3,24 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, Edit2, RotateCcw, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  ChevronDown,
+  Edit2,
+  RotateCcw,
+  CheckCircle2,
+  AlertCircle,
+  User,
+  MapPin,
+  Package,
+  Receipt,
+  Building2,
+  FileText,
+  ClipboardList,
+  Plus,
+  Copy,
+  Check,
+  Phone,
+} from 'lucide-react';
 import { ClayCard } from '@/components/ui/ClayCard';
 import { ClayInput } from '@/components/ui/ClayInput';
 import { ClaySelect } from '@/components/ui/ClaySelect';
@@ -267,6 +284,24 @@ export default function CustomerBookParcelPage() {
 
   useEffect(() => {
     fetchAndApplyProfile();
+    // Preload PDF runtime, fonts & reusable Bookify logo once form is interactive (no PDF generation before submit)
+    if (typeof window !== 'undefined') {
+      const ric = (window as any).requestIdleCallback;
+      if (typeof ric === 'function') {
+        const id = ric(() => {
+          void import('@/lib/clientPdfGenerator')
+            .then(({ preloadClientPdfRuntime }) => preloadClientPdfRuntime())
+            .catch(() => {});
+        });
+        return () => (window as any).cancelIdleCallback?.(id);
+      }
+      const timer = setTimeout(() => {
+        void import('@/lib/clientPdfGenerator')
+          .then(({ preloadClientPdfRuntime }) => preloadClientPdfRuntime())
+          .catch(() => {});
+      }, 150);
+      return () => clearTimeout(timer);
+    }
   }, []);
 
   // Compute live volumetric & chargeable weight
@@ -580,6 +615,13 @@ export default function CustomerBookParcelPage() {
     try {
       const res = await customerBookParcel(undefined, payload);
       setSuccessBooking(res.data);
+      if (res?.data) {
+        void import('@/lib/clientPdfGenerator')
+          .then(({ generateAndCacheClientShipmentPdf }) =>
+            generateAndCacheClientShipmentPdf(res.data, { isHi })
+          )
+          .catch(() => {});
+      }
     } catch (err: any) {
       setError(
         err.message ||
@@ -647,29 +689,31 @@ export default function CustomerBookParcelPage() {
   // ----------------------------------------------------
   if (successBooking) {
     return (
-      <div className="max-w-2xl mx-auto py-10 px-4">
-        <ClayCard variant="raised" className="text-center py-12 px-6 sm:px-10 space-y-6">
-          <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl font-extrabold shadow-clay-card border-2 border-emerald-300">
-            ✓
+      <div className="max-w-xl mx-auto py-4 sm:py-8 px-2">
+        <ClayCard variant="raised" className="text-center !p-5 sm:!p-8 space-y-4 sm:space-y-5">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-clay-card border-2 border-emerald-300">
+            <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <h2 className="text-3xl font-black text-bookify-maroon font-serif">
-            {isHi ? 'पार्सल सफलतापूर्वक बुक हो गया!' : 'Parcel Booked Successfully!'}
-          </h2>
-          <p className="text-xs text-stone-600 max-w-md mx-auto">
-            {isHi
-              ? 'आपकी खेप दैनिक प्रेषण रजिस्टर में दर्ज कर ली गई है। आधिकारिक शिपमेंट रसीद प्रिंटिंग और प्रेषण हैंडओवर के लिए तैयार है।'
-              : 'Your consignment has been recorded in the daily dispatch register. An official shipment slip is ready for printing and dispatch handover.'}
-          </p>
+          <div className="space-y-1">
+            <h2 className="text-xl sm:text-2xl font-black text-bookify-maroon font-serif">
+              {isHi ? 'पार्सल सफलतापूर्वक बुक हो गया!' : 'Parcel Booked Successfully!'}
+            </h2>
+            <p className="text-xs text-stone-600 max-w-md mx-auto">
+              {isHi
+                ? 'आपकी खेप दैनिक प्रेषण रजिस्टर में दर्ज कर ली गई है। शिपमेंट रसीद प्रिंटिंग के लिए तैयार है।'
+                : 'Your consignment has been recorded in the daily dispatch register. Shipment slip is ready for printing.'}
+            </p>
+          </div>
 
           <div className="max-w-md mx-auto">
-            <div className="p-5 sm:p-6 rounded-2xl bg-bookify-cream border-2 border-bookify-gold shadow-sm text-center space-y-3">
-              <span className="text-[11px] uppercase tracking-widest font-extrabold text-stone-500 block">
+            <div className="p-4 sm:p-5 rounded-2xl bg-bookify-cream border-2 border-bookify-gold shadow-xs text-center space-y-2.5">
+              <span className="text-[10px] uppercase tracking-widest font-extrabold text-stone-500 block">
                 {isHi ? 'पार्सल / बैग आईडी' : 'PARCEL / BAG ID'}
               </span>
-              <p className="font-mono text-xl sm:text-2xl font-black text-bookify-maroon tracking-wide break-all">
+              <p className="font-mono text-lg sm:text-2xl font-black text-bookify-maroon tracking-wide break-all">
                 {successBooking.bookingId}
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-stone-600 pt-1">
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-stone-600">
                 <span>
                   {isHi ? 'तारीख' : 'Date'}:{' '}
                   <strong className="font-mono text-stone-800">{successBooking.dateKey}</strong>
@@ -681,38 +725,50 @@ export default function CustomerBookParcelPage() {
                   </strong>
                 </span>
               </div>
-              <div className="pt-1">
+              <div className="pt-0.5">
                 <button
                   type="button"
                   onClick={() => handleCopyParcelId(successBooking.bookingId)}
                   aria-live="polite"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-300 text-xs font-bold text-bookify-maroon shadow-sm transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-300 text-xs font-bold text-bookify-maroon shadow-xs transition-all cursor-pointer"
                 >
-                  {copiedParcelId
-                    ? isHi
-                      ? '✓ कॉपी हो गया'
-                      : '✓ Copied!'
-                    : isHi
-                      ? 'आईडी कॉपी करें'
-                      : 'Copy Parcel / Bag ID'}
+                  {copiedParcelId ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>{isHi ? 'कॉपी हो गया' : 'Copied!'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>{isHi ? 'आईडी कॉपी करें' : 'Copy Parcel / Bag ID'}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             <Link href={`/customer/shipment/${successBooking._id || successBooking.bookingId}`}>
-              <ClayButton variant="primary" size="lg">
-                {isHi ? '📄 शिपमेंट रसीद देखें और प्रिंट करें' : '📄 View & Print Shipment Slip'}
+              <ClayButton variant="primary" size="sm" className="inline-flex items-center gap-1.5">
+                <FileText className="w-4 h-4" />
+                <span>{isHi ? 'शिपमेंट रसीद देखें और प्रिंट करें' : 'View & Print Shipment Slip'}</span>
               </ClayButton>
             </Link>
             <Link href="/customer/bookings">
-              <ClayButton variant="gold" size="lg">
-                {isHi ? '📋 दैनिक रजिस्टर देखें' : '📋 Go to Daily Register'}
+              <ClayButton variant="gold" size="sm" className="inline-flex items-center gap-1.5">
+                <ClipboardList className="w-4 h-4" />
+                <span>{isHi ? 'दैनिक रजिस्टर देखें' : 'Go to Daily Register'}</span>
               </ClayButton>
             </Link>
-            <ClayButton variant="outline" size="lg" onClick={handleBookAnother}>
-              {isHi ? '+ नया पार्सल बुक करें' : '+ Book Another Parcel'}
+            <ClayButton
+              variant="outline"
+              size="sm"
+              onClick={handleBookAnother}
+              className="inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{isHi ? 'नया पार्सल बुक करें' : 'Book Another Parcel'}</span>
             </ClayButton>
           </div>
         </ClayCard>
@@ -724,57 +780,71 @@ export default function CustomerBookParcelPage() {
   // Main Booking Form with Responsive Accordions
   // ----------------------------------------------------
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Top Header */}
-      <div>
-        <span className="text-[10px] font-black tracking-widest uppercase text-bookify-gold">
-          {isHi ? 'पार्सल बुकिंग डेस्क' : 'PARCEL INTAKE DESK'}
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-black text-bookify-maroon font-serif mt-1">
+    <div className="space-y-3 sm:space-y-4">
+      {/* Compact Header */}
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg sm:text-xl font-black text-bookify-maroon font-serif">
           {isHi ? 'पार्सल कंसाइनमेंट बुक करें' : 'Book a Parcel Consignment'}
         </h1>
-        <p className="text-xs text-stone-600 mt-0.5">
-          {isHi
-            ? 'घर से पिकअप और प्रेषण हेतु भेजने वाले, प्राप्तकर्ता, पार्सल आकार और भुगतान विवरण दर्ज करें।'
-            : 'Submit sender, receiver, parcel dimensions, and payment details for doorstep pickup and dispatch.'}
-        </p>
       </div>
 
       {/* Global Success / Error Banners */}
       {profileSuccessNotice && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 font-semibold flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 font-semibold flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
           <span>{profileSuccessNotice}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold leading-relaxed flex items-center gap-2">
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold leading-relaxed flex items-center gap-2">
           <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
         {/* ==================================================== */}
-        {/* BUSINESS BRANDING (Optional, above Sender Section)   */}
+        {/* BUSINESS BRANDING (Optional, compact bar above grid) */}
         {/* ==================================================== */}
-        <ClayCard variant="raised" className="p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-amber-200/80 pb-2 gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-xs min-[380px]:text-sm font-bold uppercase tracking-wider text-bookify-maroon truncate">
-                {isHi ? 'व्यवसाय ब्रांडिंग (वैकल्पिक)' : 'Business Branding (Optional)'}
-              </h2>
-              {isCustomBookingBusiness ? (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">
-                  {isHi ? 'केवल इस बुकिंग के लिए' : 'This Booking Only'}
-                </span>
-              ) : (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 whitespace-nowrap">
-                  {isHi ? 'प्रोफ़ाइल से' : 'Profile Default'}
-                </span>
+        <ClayCard variant="flat" className="!p-3 sm:!p-3.5 bg-white/95 border-amber-200/90">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Building2 className="w-4 h-4 text-bookify-maroon shrink-0" />
+              {bookingBusiness.businessLogoUrl && (
+                <img
+                  src={resolveApiAssetUrl(bookingBusiness.businessLogoUrl)}
+                  alt="Business Logo"
+                  className="h-7 w-auto max-w-[80px] object-contain rounded border border-amber-200 bg-white p-0.5 shrink-0"
+                />
               )}
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <span className="text-xs font-bold uppercase tracking-wider text-bookify-maroon">
+                  {isHi ? 'व्यवसाय ब्रांडिंग' : 'Business Branding'}
+                </span>
+                {bookingBusiness.businessName ? (
+                  <span className="text-xs font-bold text-stone-800 truncate">
+                    — {bookingBusiness.businessName}
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-stone-500 hidden sm:inline">
+                    {bookingBusiness.businessLogoUrl
+                      ? isHi ? '(केवल लोगो)' : '(Logo only)'
+                      : isHi ? '(वैकल्पिक — स्लिप हेडर)' : '(Optional — slip header)'}
+                  </span>
+                )}
+                {isCustomBookingBusiness ? (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">
+                    {isHi ? 'केवल इस बुकिंग के लिए' : 'This Booking Only'}
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 whitespace-nowrap">
+                    {isHi ? 'प्रोफ़ाइल से' : 'Profile Default'}
+                  </span>
+                )}
+              </div>
             </div>
+
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
@@ -796,39 +866,21 @@ export default function CustomerBookParcelPage() {
               )}
             </div>
           </div>
-
-          <div className="flex items-center gap-3 text-xs text-stone-700">
-            {bookingBusiness.businessLogoUrl && (
-              <img
-                src={resolveApiAssetUrl(bookingBusiness.businessLogoUrl)}
-                alt="Business Logo"
-                className="h-10 w-auto max-w-[110px] object-contain rounded border border-amber-200 bg-white p-1"
-              />
-            )}
-            <div>
-              {bookingBusiness.businessName ? (
-                <p className="font-bold text-bookify-maroon text-sm text-left">{bookingBusiness.businessName}</p>
-              ) : (
-                <p className="text-stone-500 italic text-left">
-                  {bookingBusiness.businessLogoUrl
-                    ? isHi ? 'केवल लोगो (व्यवसाय नाम सेट नहीं)' : 'Logo only (no business name set)'
-                    : isHi ? 'कोई व्यवसाय ब्रांडिंग सेट नहीं (स्लिप पर दिनांक/क्रमांक हेडर दिखेगा)' : 'No business branding set (slip header will show Day | #Serial | Date)'}
-                </p>
-              )}
-            </div>
-          </div>
         </ClayCard>
 
+        {/* Symmetrical 2-Column Desktop Grid (1->2->3->4 exact DOM & tab order) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-stretch">
         {/* ==================================================== */}
         {/* SECTION 1: Sender & Pickup Address (Accordion Card) */}
         {/* ==================================================== */}
-        <ClayCard variant="raised" className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+        <ClayCard variant="raised" className="!p-3.5 sm:!p-5 space-y-3 h-full flex flex-col">
           <div
             className="flex items-center justify-between border-b border-amber-200/80 pb-2 cursor-pointer sm:cursor-default"
             onClick={() => toggleSection(1)}
           >
             {/* Left: Heading + Registered Profile Badge (Laptop view only) */}
             <div className="flex items-center gap-2 min-w-0">
+              <User className="w-4 h-4 text-bookify-maroon shrink-0" />
               <h2 className="text-xs min-[380px]:text-sm font-bold uppercase tracking-wider text-bookify-maroon truncate">
                 {isHi ? '1. भेजने वाले का पता एवं पिकअप' : '1. Sender & Pickup Address'}
               </h2>
@@ -899,8 +951,9 @@ export default function CustomerBookParcelPage() {
               <div className="space-y-1">
                 <p className="font-bold text-stone-900 text-sm flex items-center flex-wrap gap-1.5">
                   <span>{bookingSender.name || (isHi ? 'नाम लोड हो रहा है...' : 'Loading name...')}</span>
-                  <span className="font-mono text-xs text-stone-700 sm:text-stone-600 font-semibold ml-1">
-                    📞 {bookingSender.mobile}
+                  <span className="font-mono text-xs text-stone-700 sm:text-stone-600 font-semibold ml-1 inline-flex items-center gap-1">
+                    <Phone className="w-3 h-3 text-bookify-maroon shrink-0" />
+                    {bookingSender.mobile}
                   </span>
                   {/* On mobile, if customized, show subtle badge */}
                   {isCustomBookingSender && (
@@ -969,14 +1022,17 @@ export default function CustomerBookParcelPage() {
         {/* ==================================================== */}
         {/* SECTION 2: Destination / Receiver (Accordion Card) */}
         {/* ==================================================== */}
-        <ClayCard variant="raised" className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+        <ClayCard variant="raised" className="!p-3.5 sm:!p-5 space-y-3 h-full flex flex-col">
           <div
             className="flex items-center justify-between border-b border-amber-200/80 pb-2 cursor-pointer sm:cursor-default"
             onClick={() => toggleSection(2)}
           >
-            <h2 className="text-sm font-bold uppercase tracking-wider text-bookify-maroon">
-              {isHi ? '2. गंतव्य एवं प्राप्तकर्ता का विवरण' : '2. Destination / Recipient Details'}
-            </h2>
+            <div className="flex items-center gap-2 min-w-0">
+              <MapPin className="w-4 h-4 text-bookify-maroon shrink-0" />
+              <h2 className="text-xs min-[380px]:text-sm font-bold uppercase tracking-wider text-bookify-maroon truncate">
+                {isHi ? '2. गंतव्य एवं प्राप्तकर्ता का विवरण' : '2. Destination / Recipient Details'}
+              </h2>
+            </div>
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <SectionCustomFieldsHeaderAction
                 fieldsCount={sectionCustomFields[2]?.length || 0}
@@ -1060,14 +1116,17 @@ export default function CustomerBookParcelPage() {
         {/* ==================================================== */}
         {/* SECTION 3: Parcel Specs & Weight (Accordion Card) */}
         {/* ==================================================== */}
-        <ClayCard variant="raised" className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+        <ClayCard variant="raised" className="!p-3.5 sm:!p-5 space-y-3 h-full flex flex-col">
           <div
             className="flex items-center justify-between border-b border-amber-200/80 pb-2 cursor-pointer sm:cursor-default"
             onClick={() => toggleSection(3)}
           >
-            <h2 className="text-sm font-bold uppercase tracking-wider text-bookify-maroon">
-              {isHi ? '3. पार्सल विनिर्देश एवं वॉल्यूमेट्रिक वजन' : '3. Parcel Specifications & Volumetric Weight'}
-            </h2>
+            <div className="flex items-center gap-2 min-w-0">
+              <Package className="w-4 h-4 text-bookify-maroon shrink-0" />
+              <h2 className="text-xs min-[380px]:text-sm font-bold uppercase tracking-wider text-bookify-maroon truncate">
+                {isHi ? '3. पार्सल विनिर्देश एवं वॉल्यूमेट्रिक वजन' : '3. Parcel Specifications & Volumetric Weight'}
+              </h2>
+            </div>
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <SectionCustomFieldsHeaderAction
                 fieldsCount={sectionCustomFields[3]?.length || 0}
@@ -1186,14 +1245,17 @@ export default function CustomerBookParcelPage() {
         {/* ==================================================== */}
         {/* SECTION 4: Billing & Declared Value (Accordion Card) */}
         {/* ==================================================== */}
-        <ClayCard variant="raised" className="p-4 sm:p-6 space-y-3 sm:space-y-4">
+        <ClayCard variant="raised" className="!p-3.5 sm:!p-5 space-y-3 h-full flex flex-col">
           <div
             className="flex items-center justify-between border-b border-amber-200/80 pb-2 cursor-pointer sm:cursor-default"
             onClick={() => toggleSection(4)}
           >
-            <h2 className="text-sm font-bold uppercase tracking-wider text-bookify-maroon">
-              {isHi ? '4. बिलिंग एवं घोषित मूल्य' : '4. Billing & Declared Value'}
-            </h2>
+            <div className="flex items-center gap-2 min-w-0">
+              <Receipt className="w-4 h-4 text-bookify-maroon shrink-0" />
+              <h2 className="text-xs min-[380px]:text-sm font-bold uppercase tracking-wider text-bookify-maroon truncate">
+                {isHi ? '4. बिलिंग एवं घोषित मूल्य' : '4. Billing & Declared Value'}
+              </h2>
+            </div>
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <SectionCustomFieldsHeaderAction
                 fieldsCount={sectionCustomFields[4]?.length || 0}
@@ -1262,18 +1324,20 @@ export default function CustomerBookParcelPage() {
             />
           </div>
         </ClayCard>
+        </div>
 
         {/* Submit Button */}
-        <div className="pt-2">
+        <div className="pt-1 flex justify-end">
           <ClayButton
             variant="primary"
             size="lg"
-            className="w-full text-base py-4"
+            className="w-full lg:w-auto lg:min-w-[320px] text-sm sm:text-base py-3 sm:py-3.5 inline-flex items-center justify-center gap-2"
             type="submit"
             isLoading={submitting}
             disabled={hasAnyCustomFieldOverLimit}
           >
-            {isHi ? 'कंसाइनमेंट कन्फर्म और बुक करें' : 'Confirm & Book Consignment'}
+            <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <span>{isHi ? 'कंसाइनमेंट कन्फर्म और बुक करें' : 'Confirm & Book Consignment'}</span>
           </ClayButton>
         </div>
       </form>

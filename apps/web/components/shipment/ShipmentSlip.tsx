@@ -2,66 +2,19 @@
 
 import React, { useState } from 'react';
 import { resolveApiAssetUrl } from '@/lib/api';
+import {
+  isDisplayableValue,
+  formatDisplayValue,
+  resolveCustomFieldSection,
+  formatBookingIstDateTime,
+} from '@bookify/pdf-document/contract';
 
-export function isDisplayableValue(val: unknown): boolean {
-  if (val === null || val === undefined) return false;
-  if (typeof val === 'string') return val.trim().length > 0;
-  if (Array.isArray(val)) return val.length > 0;
-  if (typeof val === 'object') return Object.keys(val).length > 0;
-  return true; // Preserves 0 and false
-}
-
-export function formatDisplayValue(val: unknown): string {
-  if (typeof val === 'boolean') return val ? 'Yes' : 'No';
-  return String(val ?? '');
-}
-
-export function resolveCustomFieldSection(cf: { key?: string }): 1 | 2 | 3 | 4 | 0 {
-  const match = String(cf?.key || '').match(/^sec([1-4])_/);
-  if (match) return parseInt(match[1], 10) as 1 | 2 | 3 | 4;
-  return 0;
-}
-
-export function formatBookingIstDateTime(booking: any): {
-  day: string;
-  date: string;
-  time: string;
-  dateTime: string;
-} {
-  const raw = booking?.createdAt ? new Date(booking.createdAt) : null;
-  const validDate = raw && !isNaN(raw.getTime()) ? raw : null;
-
-  const day = validDate
-    ? new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short' }).format(validDate)
-    : '';
-
-  const date = booking?.dateKey
-    ? String(booking.dateKey)
-    : validDate
-      ? new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Kolkata',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        }).format(validDate)
-      : '';
-
-  const time = validDate
-    ? new Intl.DateTimeFormat('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-      }).format(validDate)
-    : '';
-
-  return {
-    day,
-    date,
-    time,
-    dateTime: [date, time ? `${time} IST` : ''].filter(Boolean).join(' · '),
-  };
-}
+export {
+  isDisplayableValue,
+  formatDisplayValue,
+  resolveCustomFieldSection,
+  formatBookingIstDateTime,
+};
 
 interface ShipmentSlipProps {
   booking: any;

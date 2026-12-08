@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { ENV } from './config/env.js';
+import { corsOriginValidator } from './config/cors.js';
 import { errorHandler } from './middleware/errorHandler.middleware.js';
 
 declare global {
@@ -23,6 +24,8 @@ import blogRoutes from './modules/blogs/blog.routes.js';
 import sheetRoutes from './modules/sheets/sheets.routes.js';
 import customerRoutes from './modules/customers/customer.routes.js';
 import notificationRoutes from './modules/notifications/notification.routes.js';
+import indiaPostRoutes from './modules/india-post/india-post.routes.js';
+import trackingRoutes from './modules/tracking/tracking.routes.js';
 
 export function createApp(): Express {
   const app = express();
@@ -31,7 +34,7 @@ export function createApp(): Express {
   app.use(helmet());
   app.use(
     cors({
-      origin: [ENV.CORS_ORIGIN, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+      origin: corsOriginValidator,
       credentials: true,
     })
   );
@@ -81,6 +84,8 @@ export function createApp(): Express {
   apiV1.use('/sheets', sheetRoutes);
   apiV1.use('/customers', customerRoutes);
   apiV1.use('/notifications', notificationRoutes);
+  apiV1.use('/india-post', indiaPostRoutes);
+  apiV1.use('/tracking', trackingRoutes);
 
   app.use(ENV.API_PREFIX, apiV1);
 
